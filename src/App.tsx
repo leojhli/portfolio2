@@ -1,5 +1,8 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import Logo from './components/Logo'
+import CommandMenu from './components/CommandMenu'
+import { ASCII_MIRROR_EVENT } from './state/commands'
 import { getContent } from './content/data'
 import { AudioProvider } from './state/audio'
 import { PreferencesProvider } from './state/preferences'
@@ -12,10 +15,23 @@ const loaders = {
   quick: () => import('./components/ResumePage'),
 }
 const views = { film: lazy(loaders.film), quick: lazy(loaders.quick) }
+// The camera mirror loads only when someone opens it.
+const AsciiMirror = lazy(() => import('./components/AsciiMirror'))
 const paths: Record<Mode, string> = { film: '/', quick: '/quickview' }
 const modeOf = (pathname: string): Mode =>
   /^\/(quickview|resume)\/?$/.test(pathname) ? 'quick' : 'film'
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+type ViewTransitionStart = (update: () => void) => { finished: Promise<void>; ready?: Promise<void> }
+// Browsers with view transitions morph the 李 mark between the two headers
+// and reveal the new mode in a widening circle from the click. Others, and
+// visitors who prefer reduced motion, get the curtain.
+const viewTransition = (): ViewTransitionStart | undefined => {
+  if (typeof document === 'undefined') return undefined
+  const start = (document as Document & { startViewTransition?: ViewTransitionStart }).startViewTransition
+  if (typeof start !== 'function') return undefined
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
+  return start.bind(document)
+}
 
 export default function App() {
   const [mode, setMode] = useState<Mode>(() =>
@@ -27,10 +43,42 @@ export default function App() {
   const [heading, setHeading] = useState<Mode>(mode)
   const current = useRef(mode)
   const busy = useRef(false)
+  const origin = useRef({ x: 0, y: 0 })
+  const [mirror, setMirror] = useState(false)
+  const closeMirror = useCallback(() => setMirror(false), [])
 
   const go = useCallback(async (target: Mode, push: boolean) => {
     if (busy.current || target === current.current) return
     busy.current = true
+    const morph = viewTransition()
+    if (morph) {
+      // Load first so the swap inside the transition is instant.
+      await loaders[target]().catch(() => {})
+      const root = document.documentElement
+      root.style.setProperty('--vt-x', `${origin.current.x}px`)
+      root.style.setProperty('--vt-y', `${origin.current.y}px`)
+      root.dataset.modeTransition = target
+      try {
+        const transition = morph(() => {
+          flushSync(() => {
+            if (push) window.history.pushState(null, '', paths[target])
+            current.current = target
+            setMode(target)
+          })
+          window.scrollTo?.(0, 0)
+        })
+        // An aborted transition (a hidden tab, say) still swaps the mode.
+        transition.ready?.catch(() => {})
+        transition.finished.catch(() => {})
+        // A background tab can hold the animation; never leave navigation locked.
+        await Promise.race([transition.finished, wait(1400)])
+      } catch {
+        // A skipped transition still swapped the mode.
+      }
+      delete root.dataset.modeTransition
+      busy.current = false
+      return
+    }
     setHeading(target)
     setCurtain('in')
     // Cover the page and fetch the other mode at the same time.
@@ -46,6 +94,11 @@ export default function App() {
     busy.current = false
   }, [])
 
+  const navigate = useCallback((target: Mode) => {
+    origin.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+    void go(target, true)
+  }, [go])
+
   useEffect(() => {
     const click = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
@@ -56,12 +109,19 @@ export default function App() {
       if (url.origin !== window.location.origin || url.hash) return
       if (url.pathname !== '/' && modeOf(url.pathname) !== 'quick') return
       event.preventDefault()
+      origin.current = { x: event.clientX, y: event.clientY }
       void go(modeOf(url.pathname), true)
     }
-    const back = () => void go(modeOf(window.location.pathname), false)
+    const showMirror = () => setMirror(true)
+    window.addEventListener(ASCII_MIRROR_EVENT, showMirror)
+    const back = () => {
+      origin.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 }
+      void go(modeOf(window.location.pathname), false)
+    }
     document.addEventListener('click', click)
     window.addEventListener('popstate', back)
     return () => {
+      window.removeEventListener(ASCII_MIRROR_EVENT, showMirror)
       document.removeEventListener('click', click)
       window.removeEventListener('popstate', back)
     }
@@ -74,6 +134,12 @@ export default function App() {
         <Suspense fallback={null}>
           <View />
         </Suspense>
+        <CommandMenu mode={mode} go={navigate} />
+        {mirror && (
+          <Suspense fallback={null}>
+            <AsciiMirror onClose={closeMirror} />
+          </Suspense>
+        )}
         <div className="mode-curtain" data-state={curtain} aria-hidden={curtain === 'idle'}>
           {curtain !== 'idle' && <Logo write pace={0.55} />}
           <p role="status">

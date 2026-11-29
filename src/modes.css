@@ -55,3 +55,22 @@
   .mode-curtain .surname-mark, .mode-curtain:not([data-state="idle"]) .mode-curtain-bar::after { animation: none; }
   .mode-curtain-bar::after { transform: none; }
 }
+
+/* View transitions between the film and Quickview: the 李 mark travels from
+   one header to the other while the new mode opens in a circle from the click. */
+.cine-brand > .surname-mark,
+.rs-brand > .surname-mark { view-transition-name: brand-mark; }
+::view-transition-group(brand-mark) { animation-duration: .7s; animation-timing-function: cubic-bezier(.2, .9, .1, 1); }
+:root[data-mode-transition]::view-transition-old(root) {
+  animation: vt-recede .7s cubic-bezier(.6, 0, .2, 1) both;
+}
+:root[data-mode-transition]::view-transition-new(root) {
+  animation: vt-reveal .7s cubic-bezier(.6, 0, .2, 1) both;
+}
+@keyframes vt-reveal {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to { clip-path: circle(150vmax at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+@keyframes vt-recede {
+  to { transform: scale(.94); opacity: .4; filter: blur(2px); }
+}

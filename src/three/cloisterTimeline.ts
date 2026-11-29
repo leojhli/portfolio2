@@ -93,3 +93,24 @@ export class CloisterTimeline {
     this.disposed = true
   }
 }
+
+/** Seconds over which playback gathers speed after it starts or resumes. */
+export const CLOISTER_EASE_IN = 0.4
+/** Film seconds before a stop over which playback slows to rest. */
+export const CLOISTER_EASE_OUT = 0.42
+
+/**
+ * How much film time a frame of real time should advance, so the camera and
+ * the runner glide into each stop and gather speed when play resumes instead
+ * of freezing and lurching. Near the end the speed is sqrt(remaining / span):
+ * a constant deceleration that arrives at the authored pose with no velocity,
+ * one span later than an unshaped stop would.
+ */
+export function easedStep(dt: number, elapsed: number, duration: number, sincePlay: number) {
+  if (!(dt > 0)) return 0
+  const start = Math.min(1, 0.18 + 0.82 * Math.max(0, sincePlay) / CLOISTER_EASE_IN)
+  const remaining = duration - elapsed
+  // A floor keeps the last hundredths moving so the stop always arrives.
+  const stop = remaining < CLOISTER_EASE_OUT ? Math.max(0.06, Math.sqrt(Math.max(0, remaining) / CLOISTER_EASE_OUT)) : 1
+  return dt * Math.min(start, stop)
+}

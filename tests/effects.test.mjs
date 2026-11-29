@@ -38,7 +38,15 @@ before(async () => {
   Page = (await server.ssrLoadModule("/src/components/Page.tsx")).default
   ;({ PreferencesProvider } = await server.ssrLoadModule("/src/state/preferences.tsx"))
   ;({ AudioProvider } = await server.ssrLoadModule("/src/state/audio.tsx"))
-  tracks = (await server.ssrLoadModule("/src/content/data.ts")).getContent().tracks
+  // The site ships no playlist any more; the retained page's player is
+  // exercised with stand-in tracks that never load real audio.
+  tracks = ["one", "two", "three"].map((id) => ({
+    id,
+    title: `Track ${id}`,
+    artist: "Test",
+    src: `/music/${id}.mp3`,
+    artwork: `/music/covers/${id}.jpg`,
+  }))
 })
 after(async () => server?.close())
 

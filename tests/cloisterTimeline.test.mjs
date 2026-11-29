@@ -155,3 +155,31 @@ test("disposing mid-shot is inert even after replay or a pending completion fram
   assert.deepEqual(play(timeline, 15), [])
   assert.deepEqual(timeline.sample(), before)
 })
+
+test("eased playback gathers speed, then glides into each stop and still arrives", async () => {
+  const { easedStep, CLOISTER_EASE_IN, CLOISTER_EASE_OUT } = await server.ssrLoadModule("/src/three/cloisterTimeline.ts")
+  const dt = 1 / 60
+  assert.ok(easedStep(dt, 0, 3, 0) < dt * 0.25, "starts slowly")
+  assert.equal(easedStep(dt, 1, 3, CLOISTER_EASE_IN + 0.1), dt, "full speed in the middle")
+  assert.equal(easedStep(0, 1, 3, 1), 0)
+  for (const duration of CLOISTER_SEGMENT_DURATIONS) {
+    const timeline = new CloisterTimeline()
+    timeline.configure("playing", CLOISTER_SEGMENT_DURATIONS.indexOf(duration), 0)
+    let real = 0,
+      last = Infinity,
+      done = null
+    while (done === null && real < duration + 2) {
+      const before = timeline.time
+      done = timeline.advance(easedStep(dt, timeline.time, duration, real))
+      real += dt
+      if (duration - before < CLOISTER_EASE_OUT * 0.9) {
+        const speed = (timeline.time - before) / dt
+        assert.ok(speed <= last + 1e-9, "never speeds up while stopping")
+        last = speed
+      }
+    }
+    assert.notEqual(done, null, `segment of ${duration}s completes`)
+    assert.ok(real < duration + 0.8, "the glide adds well under a second")
+    assert.ok(last < 0.3, "arrives nearly at rest")
+  }
+})

@@ -1,8 +1,8 @@
+import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/commands"
 import { useEffect, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import QuickviewBackdrop from "./QuickviewBackdrop"
-import PickemBracket from "./PickemBracket"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
@@ -65,6 +65,9 @@ export default function ResumePage() {
           <a href="/Leo_Li_Resume.pdf" target="_blank" rel="noreferrer">
             PDF ↗
           </a>
+          <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">
+            {commandShortcut()}
+          </button>
         </nav>
       </header>
 
@@ -151,19 +154,14 @@ export default function ResumePage() {
                     <Rich text={point} accent={item.accent} />
                   </p>
                 ))}
+                {item.demo === "ascii" && (
+                  <button type="button" className="rs-try" onClick={openAsciiMirror}>
+                    Try it live on your camera →
+                  </button>
+                )}
               </li>
             ))}
           </ol>
-        </section>
-
-        <section aria-labelledby="rs-pickems">
-          <h2 id="rs-pickems">Off the clock</h2>
-          <p className="rs-pk-lead" style={tint("#d9a400")}>
-            Lifelong <span className="rs-term" style={tint("#22b8e6")}>BLG</span> fan. At Worlds 2026 I called{" "}
-            <mark className="rs-hl">every knockout series</mark>, including their run to the title, and backed the LPL
-            on Polymarket before it happened.
-          </p>
-          <PickemBracket />
         </section>
 
         <section aria-labelledby="rs-education">

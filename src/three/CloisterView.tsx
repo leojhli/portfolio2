@@ -11,6 +11,7 @@ import {
   CloisterTimeline,
   CLOISTER_FINALE,
   CLOISTER_SEGMENT_DURATIONS,
+  easedStep,
 } from "./cloisterTimeline"
 
 /** One renderer throughout the film. Reading poses are still images on the GPU:
@@ -85,6 +86,35 @@ export default function CloisterView(props: CloisterSceneProps) {
           visionOn = false
         let previousShot = "",
           resetBlur = true
+        // Real seconds since playback last started, for the eased start.
+        let sincePlay = 0
+        // Adaptive resolution: a slow GPU renders fewer pixels rather than
+        // dropping frames. Frame times are averaged while the film plays; the
+        // scale steps down when frames run long and creeps back up when there
+        // is headroom, never above the last scale that proved too slow.
+        let quality = 1,
+          ceiling = 1,
+          frameAverage = 1 / 60,
+          frameCount = 0,
+          lastChange = 0
+        const tune = (now: number, dt: number) => {
+          if (!(dt > 0) || dt > 0.25) return
+          frameAverage += (dt - frameAverage) * 0.08
+          frameCount++
+          if (frameCount < 20 || now - lastChange < 1500) return
+          let next = quality
+          if (frameAverage > 1 / 42 && quality > 0.5) {
+            ceiling = quality
+            next = Math.max(0.5, quality * 0.82)
+          } else if (frameAverage < 1 / 57 && quality < ceiling - 0.01 && now - lastChange > 4000)
+            next = Math.min(ceiling - 0.01, quality * 1.08)
+          if (next === quality) return
+          quality = next
+          lastChange = now
+          frameCount = 0
+          frameAverage = 1 / 60
+          applyPixelRatio()
+        }
         const draw = (now: number) => {
           frame = 0
           if (
@@ -98,7 +128,13 @@ export default function CloisterView(props: CloisterSceneProps) {
           const { phase, segment } = latest.current
           const dt = previous ? (now - previous) / 1000 : 0
           previous = now
-          const done = timeline.advance(dt)
+          if (phase === "playing") {
+            tune(now, dt)
+            sincePlay += dt
+          }
+          const done = timeline.advance(
+            easedStep(dt, timeline.time, CLOISTER_SEGMENT_DURATIONS[segment] ?? 1, sincePlay),
+          )
           const seek = import.meta.env.DEV
             ? (window as { __cloisterSeek?: [number, number] }).__cloisterSeek
             : undefined
@@ -268,6 +304,7 @@ export default function CloisterView(props: CloisterSceneProps) {
           }
           stateKey = id
           previous = 0
+          sincePlay = 0
           resetBlur = true
           timeline.configure(phase, segment, revision)
           const nextOrbit = phase === "aerial"
@@ -294,15 +331,18 @@ export default function CloisterView(props: CloisterSceneProps) {
           }
           invalidate()
         }
+        const applyPixelRatio = () => {
+          const base = Math.min(window.devicePixelRatio || 1, width < 800 ? 1.4 : 1.6)
+          renderer.setPixelRatio(Math.max(0.5, base * quality))
+          renderer.setSize(width, height, false)
+          resetBlur = true
+        }
         const resize = () => {
           if (disposed) return
           resetBlur = true
           width = Math.max(1, element.clientWidth)
           height = Math.max(1, element.clientHeight)
-          renderer.setPixelRatio(
-            Math.min(window.devicePixelRatio || 1, width < 800 ? 1.4 : 1.6),
-          )
-          renderer.setSize(width, height, false)
+          applyPixelRatio()
           camera.aspect = width / height
           camera.updateProjectionMatrix()
           if (orbit)
@@ -370,7 +410,10 @@ export default function CloisterView(props: CloisterSceneProps) {
         configure()
         // Development aid: window.__cloisterSeek = [segment, seconds], then call this.
         if (import.meta.env.DEV)
-          (window as { __cloisterDraw?: () => void }).__cloisterDraw = invalidate
+          Object.assign(window, {
+            __cloisterDraw: invalidate,
+            __cloisterQuality: () => ({ quality, ceiling, frameAverage }),
+          })
         clean = () => {
           ready = false
           sync.current = null
