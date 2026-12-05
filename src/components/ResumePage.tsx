@@ -1,5 +1,6 @@
+import { Decrypt, Proximity } from "./TextFx"
 import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/commands"
-import { useEffect, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import QuickviewBackdrop from "./QuickviewBackdrop"
@@ -48,11 +49,32 @@ export default function ResumePage() {
   useEffect(() => {
     document.title = `${c.profile.displayName} — Quickview`
   }, [])
+  // The top edge only blurs once there is text scrolling under it.
+  const [scrolled, setScrolled] = useState(false)
+  useEffect(() => {
+    const check = () => setScrolled(window.scrollY > 24)
+    check()
+    window.addEventListener("scroll", check, { passive: true })
+    return () => window.removeEventListener("scroll", check)
+  }, [])
   const current = c.experience.filter((item) => /present/i.test(item.dates))
 
   return (
     <div className="rs-page">
       <QuickviewBackdrop />
+      {/* Text softens as it scrolls under the window's top and bottom edges. */}
+      <div className="rs-edge rs-edge-top" data-on={scrolled} aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
+      <div className="rs-edge rs-edge-bottom" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+        <i />
+      </div>
       <header className="rs-top">
         <a className="rs-brand" href="/" aria-label="Leo Li, watch the film">
           <Logo />
@@ -73,7 +95,9 @@ export default function ResumePage() {
 
       <main className="rs-main">
         <h1>
-          <span className="rs-name">{c.profile.displayName}</span> <span lang="zh">{c.profile.chineseName}</span>
+          <span className="rs-name">
+            <Proximity text={c.profile.displayName} />
+          </span> <span lang="zh">{c.profile.chineseName}</span>
         </h1>
         <p className="rs-lead">
           I study{" "}
@@ -94,7 +118,9 @@ export default function ResumePage() {
         </p>
 
         <section aria-labelledby="rs-now">
-          <h2 id="rs-now">Currently</h2>
+          <h2 id="rs-now">
+            <Decrypt text="Currently" />
+          </h2>
           <ul className="rs-dash">
             {current.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -108,7 +134,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-experience">
-          <h2 id="rs-experience">Experience</h2>
+          <h2 id="rs-experience">
+            <Decrypt text="Experience" />
+          </h2>
           <ol className="rs-entries">
             {c.experience.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -131,7 +159,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-projects">
-          <h2 id="rs-projects">Projects</h2>
+          <h2 id="rs-projects">
+            <Decrypt text="Projects" />
+          </h2>
           <ol className="rs-entries">
             {c.projects.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -165,7 +195,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-education">
-          <h2 id="rs-education">Education</h2>
+          <h2 id="rs-education">
+            <Decrypt text="Education" />
+          </h2>
           <div className="rs-entry-head">
             <h3>
               <Org
@@ -186,7 +218,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-skills">
-          <h2 id="rs-skills">Skills</h2>
+          <h2 id="rs-skills">
+            <Decrypt text="Skills" />
+          </h2>
           <dl className="rs-skills">
             {c.skills.map((group) => (
               <div key={group.label} style={tint(SKILL_COLOURS[group.label])}>
@@ -204,7 +238,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-contact">
-          <h2 id="rs-contact">Contact</h2>
+          <h2 id="rs-contact">
+            <Decrypt text="Contact" />
+          </h2>
           <p className="rs-links">
             {contacts.map((item) => (
               <a

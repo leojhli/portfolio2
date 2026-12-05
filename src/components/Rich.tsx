@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react"
+import { CountUp } from "./TextFx"
 
 // Numbers worth a reader's eye: counts, speedups, sizes and rates, with the
 // noun that gives them meaning ("372 recordings", "2.70×", "30 FPS").
@@ -56,7 +57,7 @@ export default function Rich({ text, accent }: { text: string; accent?: string }
     parts.push(
       mark.kind === "metric" ? (
         <mark key={i} className="rs-hl">
-          {piece}
+          <CountUp text={piece} />
         </mark>
       ) : (
         <span key={i} className="rs-term">

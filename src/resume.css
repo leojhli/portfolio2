@@ -36,18 +36,15 @@
 .rs-top, .rs-main, .rs-foot { position: relative; z-index: 1; max-width: 640px; margin: 0 auto; }
 .rs-backdrop { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: var(--rs-bg); }
 .rs-backdrop canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* The drawing is white ink on black: multiply an inverted copy onto paper,
-   screen the original onto the dark page. The lens cuts a hole in it. */
-.rs-drawing { position: absolute; opacity: 0; transition: opacity 1.2s ease; will-change: transform; mix-blend-mode: multiply;
-  -webkit-mask-image: radial-gradient(circle at var(--lx, -999px) var(--ly, -999px), transparent calc(var(--lr, 0px) * .92), #000 calc(var(--lr, 0px) + 1px));
-  mask-image: radial-gradient(circle at var(--lx, -999px) var(--ly, -999px), transparent calc(var(--lr, 0px) * .92), #000 calc(var(--lr, 0px) + 1px)); }
-.rs-drawing[data-ready="true"] { opacity: .2; }
-.rs-drawing img { display: block; width: 100%; height: 100%; filter: invert(1); }
-@media (prefers-color-scheme: dark) {
-  .rs-drawing[data-ready="true"] { opacity: .3; }
-  .rs-drawing { mix-blend-mode: screen; }
-  .rs-drawing img { filter: none; }
-}
+/* The contour landscape fills the window; a wash behind the reading column
+   keeps it quiet where the text is and lets it show in the margins. */
+.rs-topo { position: absolute; inset: 0; }
+.rs-wash { position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    transparent calc(50% - 470px),
+    color-mix(in srgb, var(--rs-bg) 84%, transparent) calc(50% - 350px),
+    color-mix(in srgb, var(--rs-bg) 84%, transparent) calc(50% + 350px),
+    transparent calc(50% + 470px)); }
 .rs-top { display: flex; align-items: center; justify-content: space-between; padding: 28px 0 0; }
 .rs-brand { display: inline-flex; color: var(--rs-fg); }
 .rs-brand .surname-mark { width: 22px; height: 29px; }
@@ -200,3 +197,30 @@ a.rs-hl-link:hover { background: color-mix(in srgb, var(--accent) 45%, transpare
 .rs-top nav .cmdk-hint { margin-left: 4px; }
 .rs-try { margin: 10px 0 0 18px; padding: 5px 11px; border: 1px solid var(--accent, var(--rs-fg)); border-radius: 999px; background: transparent; color: var(--accent, var(--rs-fg)); font: 11px/1.4 "Geist Mono", monospace; letter-spacing: .04em; cursor: pointer; transition: background .2s ease, color .2s ease; }
 .rs-try:hover, .rs-try:focus-visible { background: var(--accent, var(--rs-fg)); color: var(--rs-bg); }
+
+/* Text effects (see TextFx.tsx). */
+.fx-count { font-variant-numeric: tabular-nums; }
+.fx-proximity [data-letter] { transition: font-variation-settings .2s ease-out; }
+.fx-decrypt { cursor: default; }
+
+/* Gradual blur at the window edges: stacked layers, each blurring a little
+   more and covering a little less, so the softening ramps up smoothly. */
+.rs-edge { position: fixed; left: 0; right: 0; z-index: 2; height: 64px; pointer-events: none; }
+.rs-edge-top { top: 0; }
+.rs-edge-bottom { bottom: 0; height: 88px; }
+.rs-edge > i { position: absolute; inset: 0; }
+.rs-edge > i:nth-child(1) { --b: .5px; --from: 0%; --to: 40%; }
+.rs-edge > i:nth-child(2) { --b: 1.5px; --from: 25%; --to: 65%; }
+.rs-edge > i:nth-child(3) { --b: 3px; --from: 50%; --to: 85%; }
+.rs-edge > i:nth-child(4) { --b: 6px; --from: 75%; --to: 100%; }
+.rs-edge > i { -webkit-backdrop-filter: blur(var(--b)); backdrop-filter: blur(var(--b)); }
+.rs-edge-bottom > i {
+  -webkit-mask-image: linear-gradient(to bottom, transparent var(--from), #000 var(--to));
+  mask-image: linear-gradient(to bottom, transparent var(--from), #000 var(--to)); }
+.rs-edge-top > i {
+  -webkit-mask-image: linear-gradient(to top, transparent var(--from), #000 var(--to));
+  mask-image: linear-gradient(to top, transparent var(--from), #000 var(--to)); }
+@media print { .rs-edge, .rs-backdrop { display: none; } }
+/* Hidden rather than faded: a translucent parent would stop its layers
+   from blurring what lies behind them. */
+.rs-edge-top:not([data-on="true"]) { visibility: hidden; }
