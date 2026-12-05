@@ -1,0 +1,146 @@
+import { useEffect, useState, type CSSProperties } from "react"
+
+// What arrives as the reader scrolls, and how. "soft" also comes out of a
+// blur; "pop" grows in. Lists reveal one item after another.
+const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
+  [".rs-main h1", "soft"],
+  [".rs-lead", "soft"],
+  [".rs-main section > h2", "soft"],
+  [".rs-dash > li"],
+  [".rs-entries > li"],
+  [".rs-entries > li > p"],
+  [".rs-entries > li > .rs-try"],
+  [".rs-main section > .rs-entry-head"],
+  [".rs-main section > p:not(.rs-links)"],
+  [".rs-skills > div"],
+  [".rs-skill", "pop"],
+  [".rs-links > a", "pop"],
+]
+
+type Section = { id: string; label: string; colour: string }
+
+/**
+ * Quickview's scroll choreography: content rises into place as it enters the
+ * window, a progress line across the top takes the colour of the section
+ * being read, the introduction drifts up as the page scrolls past it, and on
+ * wide screens an index beside the column marks the current section.
+ * Visitors who prefer reduced motion get the index and progress line only.
+ */
+export default function QuickviewScroll() {
+  const [sections, setSections] = useState<Section[]>([])
+  const [active, setActive] = useState(0)
+
+  useEffect(() => {
+    const page = document.querySelector<HTMLElement>(".rs-page")
+    if (!page) return
+    const heads = [...page.querySelectorAll<HTMLElement>(".rs-main section > h2[id]")]
+    setSections(
+      heads.map((h) => ({
+        id: h.id,
+        label: h.querySelector(".sr-only")?.textContent || h.textContent || "",
+        colour: getComputedStyle(h).getPropertyValue("--h2").trim() || "currentColor",
+      })),
+    )
+    const still =
+      typeof IntersectionObserver === "undefined" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+
+    // Reveal on scroll. Elements entering together are staggered in page order.
+    let seen: IntersectionObserver | undefined
+    let pending: HTMLElement[] = []
+    if (!still) {
+      page.dataset.fx = ""
+      const targets: HTMLElement[] = []
+      for (const [selector, style] of REVEALS)
+        for (const element of page.querySelectorAll<HTMLElement>(selector)) {
+          element.dataset.reveal = style ?? ""
+          targets.push(element)
+        }
+      seen = new IntersectionObserver(
+        (entries) => {
+          const arriving = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => entry.target as HTMLElement)
+            .sort((a, b) => (a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+          arriving.forEach((element, i) => {
+            element.style.setProperty("--d", `${Math.min(i, 10) * 70}ms`)
+            element.dataset.shown = ""
+            seen?.unobserve(element)
+          })
+        },
+        { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
+      )
+      targets.forEach((element) => seen?.observe(element))
+      pending = targets
+    }
+
+    // Progress, the current section, and the introduction's drift.
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      page.style.setProperty("--progress", progress.toFixed(4))
+      const line = window.innerHeight * 0.35
+      let current = 0
+      heads.forEach((h, i) => {
+        if (h.getBoundingClientRect().top < line) current = i
+      })
+      // At the very bottom the last section is current even if it is short.
+      if (max > 0 && window.scrollY >= max - 2) current = heads.length - 1
+      setActive(current)
+      if (!still) page.style.setProperty("--drift", `${Math.min(window.scrollY, 600) * -0.18}px`)
+      // A jump (a section link, the End key) can pass content without it ever
+      // intersecting; whatever is already above the window simply appears.
+      if (pending.length)
+        pending = pending.filter((element) => {
+          if ("shown" in element.dataset) return false
+          if (element.getBoundingClientRect().bottom >= 0) return true
+          element.style.setProperty("--d", "0ms")
+          element.dataset.shown = ""
+          seen?.unobserve(element)
+          return false
+        })
+    }
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", schedule, { passive: true })
+    window.addEventListener("resize", schedule)
+    return () => {
+      seen?.disconnect()
+      window.cancelAnimationFrame(raf)
+      window.removeEventListener("scroll", schedule)
+      window.removeEventListener("resize", schedule)
+      delete page.dataset.fx
+    }
+  }, [])
+
+  const colour = sections[active]?.colour
+  return (
+    <>
+      <div className="rs-progress" aria-hidden="true" style={colour ? { background: colour } : undefined} />
+      {sections.length > 0 && (
+        <nav className="rs-index" aria-label="Sections">
+          <ol>
+            {sections.map((section, i) => (
+              <li key={section.id} style={{ "--c": section.colour } as CSSProperties}>
+                <a
+                  href={`#${section.id}`}
+                  aria-current={i === active ? "true" : undefined}
+                  onClick={(event) => {
+                    event.preventDefault()
+                    document.getElementById(section.id)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                  }}
+                >
+                  <span className="rs-index-tick" />
+                  {section.label}
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </>
+  )
+}

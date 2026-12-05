@@ -224,3 +224,49 @@ a.rs-hl-link:hover { background: color-mix(in srgb, var(--accent) 45%, transpare
 /* Hidden rather than faded: a translucent parent would stop its layers
    from blurring what lies behind them. */
 .rs-edge-top:not([data-on="true"]) { visibility: hidden; }
+
+/* Scroll choreography (see QuickviewScroll.tsx). Nothing is hidden until the
+   script has marked the page, so the page reads fine without it. */
+.rs-page[data-fx] [data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms),
+    transform .9s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+    filter .8s ease var(--d, 0ms);
+}
+.rs-page[data-fx] [data-reveal="soft"] { filter: blur(8px); }
+.rs-page[data-fx] [data-reveal="pop"] { transform: translate3d(0, 10px, 0) scale(.82); }
+.rs-page[data-fx] [data-reveal][data-shown] { opacity: 1; transform: none; filter: none; }
+/* Each entry's colour bar draws down once the entry has arrived. */
+.rs-page[data-fx] .rs-entries > li::before { transform: scaleY(0); transform-origin: top; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0ms) + 150ms); }
+.rs-page[data-fx] .rs-entries > li[data-shown]::before { transform: scaleY(1); }
+/* The name drifts up a little as the page scrolls past it. (Only the name:
+   a moved ancestor would misplace the hover cards of the links below it.) */
+.rs-page[data-fx] .rs-main h1 { translate: 0 var(--drift, 0px); }
+
+.rs-progress {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 3; height: 2px;
+  background: var(--rs-fg);
+  transform: scaleX(var(--progress, 0)); transform-origin: left;
+  transition: background-color .5s ease;
+  pointer-events: none;
+}
+
+/* Section index beside the column on wide screens. */
+.rs-index { display: none; }
+@media (min-width: 1180px) {
+  .rs-index { display: block; position: fixed; top: 50%; left: calc(50% - 320px - 210px); z-index: 2; transform: translateY(-50%); }
+  .rs-index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rs-index a {
+    display: flex; align-items: center; gap: 10px; padding: 4px 0;
+    color: var(--rs-muted); text-decoration: none;
+    font: 500 10px/1.4 "Geist Mono", monospace; letter-spacing: .14em; text-transform: uppercase;
+    transition: color .3s ease;
+  }
+  .rs-index-tick { width: 12px; height: 1px; background: currentColor; transition: width .4s cubic-bezier(.16, 1, .3, 1), background-color .3s ease, height .3s ease; }
+  .rs-index a:hover { color: var(--rs-fg); }
+  .rs-index a[aria-current] { color: var(--rs-fg); }
+  .rs-index a[aria-current] .rs-index-tick { width: 30px; height: 2px; background: var(--c); }
+}
+@media print { .rs-progress, .rs-index { display: none; } .rs-page [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; } }

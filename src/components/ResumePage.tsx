@@ -4,6 +4,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import QuickviewBackdrop from "./QuickviewBackdrop"
+import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
@@ -75,6 +76,7 @@ export default function ResumePage() {
         <i />
         <i />
       </div>
+      <QuickviewScroll />
       <header className="rs-top">
         <a className="rs-brand" href="/" aria-label="Leo Li, watch the film">
           <Logo />
