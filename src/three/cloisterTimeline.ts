@@ -1,5 +1,5 @@
 // Three chapter runs, then the finale: the slow-motion wall jump and aerial pullback.
-export const CLOISTER_SEGMENT_DURATIONS = [3.15, 2.3, 2.8, 8.55] as const
+export const CLOISTER_SEGMENT_DURATIONS = [3.15, 2.3, 2.8, 9.55] as const
 export const CLOISTER_FINALE = 3
 export const CLOISTER_MAX_FRAME_DELTA = 0.05
 

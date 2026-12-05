@@ -182,9 +182,50 @@ test("the finale is one running jump across the garden walls, then the aerial vi
     previous = { position: p.position.clone(), shot: p.shotId }
   }
   assert.ok(apex > .45 && apex < .7)
-  for (const action of ["run", "jump", "land"]) assert.ok(actions.has(action))
+  for (const action of ["run", "ninjaStart", "ninjaLand"]) assert.ok(actions.has(action))
   assert.ok(touchdown - takeoff > 1.5, "the flight is shown in slow motion")
   const end = sample(3, film[3], 16 / 9)
   assert.equal(end.aerialProgress, 1)
   assert.equal(end.motionBlur, 0)
+})
+
+test("the landing rises into the aerial in one take, with the runner in frame as it lifts", async () => {
+  const { createFilm } = await server.ssrLoadModule("/src/three/cloisterChoreography.ts")
+  const { CLOISTER_SEGMENT_DURATIONS: film } = await server.ssrLoadModule("/src/three/cloisterTimeline.ts")
+  for (const aspect of [16 / 9, 390 / 844]) {
+    const sample = createFilm()
+    const join = 1.5 + 2.6 // the jump shot's start plus its length
+    const before = snapshot(sample(3, join - 1e-7, aspect))
+    const after = snapshot(sample(3, join, aspect))
+    for (const key of ["position", "camera", "target"])
+      before[key].forEach((value, i) => near(value, after[key][i], 1e-4))
+    near(before.fov, after.fov, 1e-4)
+    let previous
+    const steps = []
+    for (let t = join; t <= film[3]; t += 1 / 60) {
+      const p = sample(3, t, aspect)
+      if (previous) {
+        steps.push(p.camera.distanceTo(previous))
+        assert.ok(p.camera.y >= previous.y - 1e-3, `the crane never dips at ${t.toFixed(2)}`)
+      }
+      previous = p.camera.clone()
+      if (t < join + 1.2) {
+        // He stays near the centre of the picture while the crane lifts off.
+        const camera = new THREE.PerspectiveCamera(p.fov, aspect)
+        camera.position.copy(p.camera)
+        camera.lookAt(p.target)
+        camera.updateMatrixWorld()
+        const seen = p.position.clone().setY(p.position.y + .9).project(camera)
+        assert.ok(Math.abs(seen.x) < .8 && Math.abs(seen.y) < .8, `runner in frame at ${t.toFixed(2)}`)
+      }
+    }
+    // Eases out of the landing and into the orbit: no lurch, and its fastest
+    // frame is a smooth crest, not a jump.
+    const mean = steps.reduce((sum, d) => sum + d, 0) / steps.length
+    assert.ok(Math.max(...steps) < 2.5 * mean, "the crane glides")
+    assert.ok(steps[0] < .02 && steps.at(-1) < .02, "it starts and lands at rest")
+    const end = sample(3, film[3], aspect)
+    assert.equal(end.blend, undefined, "he has come to rest")
+    assert.ok(end.camera.distanceTo(end.target) > 60)
+  }
 })

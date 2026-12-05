@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from "three"
 // Retained as the previous edit; its authored timing is independent of V6.
-export const CLOISTER_LEGACY_SEGMENT_DURATIONS = [3.15, 2.3, 2.8, 4.7, 5] as const
+export const CLOISTER_LEGACY_SEGMENT_DURATIONS = [3.15, 2.3, 2.8, 4.7, 6] as const
 const CLOISTER_SEGMENT_DURATIONS = CLOISTER_LEGACY_SEGMENT_DURATIONS
 
 // All measurements are in the drawing's world coordinates (metres, Y up).
@@ -137,6 +137,41 @@ function routePosition(time: number, out: Vector3) {
   return sourcePosition(source.segment, source.time, out)
 }
 
+// The camera operator. The lens is carried, not bolted to the runner: it
+// follows a slightly delayed average of his path, so he pulls ahead in the
+// frame as he sprints and the vault and climb lift him within the shot rather
+// than lifting the whole picture. Everything is a function of edit time, so a
+// seek, a pause or a chapter join gives exactly the same frame.
+const FOLLOW_STEP = .03
+const FOLLOW_TAPS = 10
+const followSample = new Vector3()
+const CHAPTER_STARTS = CLOISTER_SEGMENT_DURATIONS.map((_, i) =>
+  CLOISTER_SEGMENT_DURATIONS.slice(0, i).reduce((sum: number, d) => sum + d, 0))
+function runnerAt(segment: number, time: number, out: Vector3) {
+  while (time < 0 && segment > 0) time += CLOISTER_SEGMENT_DURATIONS[--segment]
+  const source = sourceAt(editedTime(segment, Math.max(0, time)))
+  return sourcePosition(source.segment, source.time, out)
+}
+function follow(segment: number, time: number, lag: number, out: Vector3) {
+  out.set(0, 0, 0)
+  let total = 0
+  for (let k = 0; k < FOLLOW_TAPS; k++) {
+    const weight = Math.exp(-k * FOLLOW_STEP / lag)
+    out.addScaledVector(runnerAt(segment, time - k * FOLLOW_STEP, followSample), weight)
+    total += weight
+  }
+  return out.multiplyScalar(1 / total)
+}
+/** A slow, breathing drift, continuous across cuts and chapter joins. */
+const drift = (clock: number, a: number, b: number) => Math.sin(clock * a) * .6 + Math.sin(clock * b + 1.7) * .4
+function handheld(pose: { camera: Vector3; target: Vector3; roll: number }, clock: number, amount = 1) {
+  pose.camera.x += .02 * amount * drift(clock, 2.1, 5.3)
+  pose.camera.y += .015 * amount * drift(clock, 1.7, 4.1)
+  pose.camera.z += .02 * amount * drift(clock, 2.6, 6.2)
+  pose.target.y += .01 * amount * drift(clock, 1.9, 4.7)
+  pose.roll += .004 * amount * drift(clock, 1.3, 3.7)
+}
+
 // Integrating the authored path once gives a phase based on metres travelled.
 // A sprint therefore keeps its stride length through speed ramps and corners.
 const DISTANCE_STEP = .025
@@ -209,7 +244,8 @@ const shots: Shot[][] = [
   [
     shot(0, [2.3, .7, -2.65], [1.4, .8, -2.45], [55, 60], [.1, .93, 0], [-.018, -.035]),
     shot(.7, [-1.65, 1.65, -1.25], [-1.2, 1.45, -1.45], [62, 58], [.38, 1.12, 0], [.03, .012]),
-    shot(1.42, [2.3, 4.8, -3.2], [1.1, 4.05, -3.1], [48, 51], [.1, .8, 0], [-.02, .015]),
+    // Overhead, but near enough that he still reads as a figure, not a mark.
+    shot(1.42, [1.8, 3.7, -2.8], [.9, 3.1, -2.7], [48, 51], [.1, .8, 0], [-.02, .015]),
     shot(2.2, [1.45, 1.08, -3.1], [1.05, 1.13, -3.4], [48, 46], [.12, 1.02, 0], [.025, .008], [.07, .235]),
   ],
   [
@@ -299,12 +335,20 @@ export function createChoreography() {
     // Moving closer in portrait would crop the extended arms in the leap.
     // Widen the camera distance and the vertical FOV instead.
     offset.multiplyScalar(1 + .48 * (1 - widthFactor))
-    camera.copy(position).add(offset)
-    target.copy(position).add(aim)
+    if (segment < 3 || (segment === 3 && seconds < CLOISTER_LEAP_START_TIME)) {
+      // The lens trails a little further behind than the aim point, so it pans
+      // after him instead of sliding along beside him.
+      camera.copy(follow(segment, seconds, .07, sampleA)).add(offset)
+      target.copy(follow(segment, seconds, .03, sampleA)).add(aim)
+    } else {
+      camera.copy(position).add(offset)
+      target.copy(position).add(aim)
+    }
     pose.fov = MathUtils.lerp(lens.fov[0], lens.fov[1], progress) + 5 * (1 - widthFactor)
     pose.framing = MathUtils.lerp(lens.frame[0], lens.frame[1], progress) * widthFactor
     pose.roll = MathUtils.lerp(lens.roll[0], lens.roll[1], progress)
     pose.shotId = `${segment}/${index}`
+    handheld(pose, CHAPTER_STARTS[segment] + seconds)
   }
   return (segment: number, seconds: number, aspect: number, durations: Record<string, number> = {}) => {
     const safeSegment = clamp(Math.floor(segment), 0, 4)
@@ -407,7 +451,22 @@ const LAND_X = -4.35
 const FLIGHT = .58
 const APEX = .56
 const RUN_OUT_SPEED = 5.4
+// He brakes through the run-out instead of sprinting into the lens.
+const RUN_OUT_END_SPEED = 2
+const runOut = (after: number) => {
+  const t = Math.min(after, RUN_OUT)
+  return RUN_OUT_SPEED * t - .5 * ((RUN_OUT_SPEED - RUN_OUT_END_SPEED) / RUN_OUT) * t * t
+}
 const SLOW_MOTION = 1.72
+// The running leap, from Quaternius's ninja jump: clip seconds at the
+// push-off, fully airborne, and boots meeting stone.
+const LAUNCH = .06
+const AIRBORNE = .95
+const CONTACT = .08
+/** How much of the crouch the run-up has gathered by the moment of takeoff. */
+const GATHER = .6
+/** Flight fraction at which he starts reaching for the landing. */
+const REACH = .78
 const RUN_OUT = .6
 const AERIAL_LENGTH = CLOISTER_SEGMENT_DURATIONS[4] - AERIAL_CUT
 const JUMP_LENGTH = RUN_UP + SLOW_MOTION + RUN_OUT
@@ -444,13 +503,7 @@ export function createFilm() {
       return sample(segment, seconds, aspect, durations)
     const time = Math.min(seconds, CLOISTER_FINALE_DURATION)
     const edit = time - JUMP_SHOT_START
-    if (edit >= JUMP_LENGTH) {
-      const pose = sample(4, AERIAL_CUT + (edit - JUMP_LENGTH), aspect, durations)
-      // The runner waits at the far end of the wall he landed on.
-      pose.position.copy(WALL_END)
-      pose.yaw = startYaw
-      return pose
-    }
+    if (edit >= JUMP_LENGTH) return crane(edit - JUMP_LENGTH, aspect, durations)
     const pose = sample(3, JUMP_SHOT_START, aspect, durations)
     const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1
     const narrow = 1 - clamp((safeAspect - .68) / .82, 0, 1)
@@ -468,14 +521,18 @@ export function createFilm() {
       pose.action = "run"
       pose.actionTime = startStride + (startX - position.x) / 8.8
       pose.lean = .045
+      // The last strides gather into the crouch he springs from.
+      const gather = GATHER * smooth(RUN_UP - .12, RUN_UP, physical)
+      if (gather > 0) pose.blend = { action: "ninjaStart", time: LAUNCH * gather / GATHER, weight: gather }
     } else if (flight < FLIGHT) {
       const u = flight / FLIGHT
       position.set(MathUtils.lerp(TAKEOFF_X, LAND_X, u), wallY + 4 * APEX * u * (1 - u), wallZ)
-      if (u < .78) {
-        // Leave the wall mid-stride, then open into the airborne pose.
-        pose.action = "jump"
-        pose.actionTime = .2 + flight
-        const stride = 1 - smooth(0, .34, u)
+      if (u < REACH) {
+        // He leaves the wall mid-stride and opens into the leap: leading
+        // knee tucked, arms thrown forward, the body pitched over the gap.
+        pose.action = "ninjaStart"
+        pose.actionTime = LAUNCH + (AIRBORNE - LAUNCH) * u / REACH
+        const stride = (1 - GATHER) * (1 - smooth(0, .25, u))
         if (stride > 0)
           pose.blend = {
             action: "run",
@@ -483,19 +540,20 @@ export function createFilm() {
             weight: stride,
           }
       } else {
-        // Reach for the stone; the boots meet it as the knees begin to bend.
-        pose.action = "land"
-        pose.actionTime = .1 * smooth(.78, 1, u)
-        pose.blend = { action: "jump", time: .2 + flight, weight: 1 - smooth(.78, .92, u) }
+        // Reach for the stone; the boots meet it as the knees begin to give.
+        pose.action = "ninjaLand"
+        pose.actionTime = CONTACT * smooth(REACH, 1, u)
+        pose.blend = { action: "ninjaStart", time: AIRBORNE, weight: 1 - smooth(REACH, .92, u) }
       }
     } else {
       const after = flight - FLIGHT
-      position.set(Math.max(WALL_END.x, LAND_X - RUN_OUT_SPEED * after), wallY, wallZ)
+      position.set(Math.max(WALL_END.x, LAND_X - runOut(after)), wallY, wallZ)
       const stride = runOutStride + (LAND_X - position.x) / 8.8
+      // The crouch soaks up the drop, then he is running again.
       const recover = smooth(.16, .4, after)
       if (recover < 1) {
-        pose.action = "land"
-        pose.actionTime = .1 + after
+        pose.action = "ninjaLand"
+        pose.actionTime = CONTACT + after
         if (recover > 0) pose.blend = { action: "run", time: stride, weight: recover }
       } else {
         pose.action = "run"
@@ -538,8 +596,82 @@ export function createFilm() {
       pose.roll = mix(.02, -.01, at)
       pose.shotId = "3/jump-landing"
     }
+    if (edit > touchdown) {
+      // The impact jolts the lens, then settles well before the crane.
+      const k = edit - touchdown
+      const jolt = .05 * Math.exp(-9 * k) * (1 - smooth(.3, .45, k))
+      pose.camera.y -= jolt * Math.sin(k * 52)
+      pose.target.y -= jolt * .6 * Math.sin(k * 44)
+      pose.roll += jolt * .25 * Math.sin(k * 41)
+    }
     const hang = smooth(takeoff + .05, takeoff + .3, edit) * (1 - smooth(touchdown - .25, touchdown - .05, edit))
     pose.motionBlur = mix(.75, .3, hang)
+    handheld(pose, FINALE_CLOCK + edit, pose.shotId === "3/jump-profile" ? .5 : 1)
     return pose
   }
+
+  /**
+   * One take from the landing to the aerial: the lens rises off the wall
+   * with the runner still in frame as he slows to a stop, then sweeps up and
+   * back until the whole cloister lies below. The last frame is the orbit's
+   * starting view.
+   */
+  function crane(after: number, aspect: number, durations?: Record<string, number>) {
+    const pose = sample(4, CLOISTER_SEGMENT_DURATIONS[4], aspect, durations)
+    const safeAspect = Number.isFinite(aspect) && aspect > 0 ? aspect : 1
+    const narrow = 1 - clamp((safeAspect - .68) / .82, 0, 1)
+    const s = clamp(after / AERIAL_LENGTH, 0, 1)
+    // Gentle at both ends, but quick enough off the wall that he never
+    // looms in the lens.
+    const q = s * s * (3 - 2 * s)
+    // He coasts to a stop at the end of the wall and settles into stillness.
+    const settle = Math.min(1, after / SETTLE)
+    const coast = SETTLE_DISTANCE * (1 - (1 - settle) ** 2)
+    const stopX = LAND_X - runOut(RUN_OUT)
+    pose.position.set(stopX - coast, wallY, wallZ)
+    pose.yaw = startYaw
+    pose.bank = 0
+    pose.lean = .045 * (1 - settle)
+    pose.action = "idle"
+    pose.actionTime = Math.max(0, 1.97 - (AERIAL_LENGTH - after))
+    const running = 1 - smooth(0, SETTLE, after)
+    pose.blend = running > 0
+      ? { action: "run", time: runOutStride + (LAND_X - pose.position.x) / 8.8, weight: running }
+      : undefined
+    // The landing shot's last frame, then a curve that rises before it travels.
+    from.set(-8.9, 1.7, wallZ + .95 + .5 * narrow)
+    to.copy(pose.camera)
+    // Up and out over the garden first, opening the distance to him.
+    const lift = clock.set(from.x - 1, from.y + 16, from.z + 11)
+    const sweep = sweepPoint.lerpVectors(from, to, .55)
+    sweep.y += 6
+    bezier(from, lift, sweep, to, q, pose.camera)
+    // The aim stays on him through the rise, then settles on the courtyard.
+    const look = smoother(clamp((s - .12) / .7, 0, 1))
+    pose.target.set(pose.position.x, wallY + .92, wallZ).lerp(AERIAL_TARGET, look)
+    pose.fov = MathUtils.lerp(48 + 7 * narrow, 44, q)
+    pose.roll = MathUtils.lerp(-.01, 0, q)
+    pose.framing = 0
+    pose.aerialProgress = q
+    pose.motionBlur = .75 * (1 - smooth(0, .6, s))
+    pose.shotId = "3/crane"
+    handheld(pose, FINALE_CLOCK + JUMP_LENGTH + after, 1 - q)
+    return pose
+  }
+}
+
+const SETTLE = .55
+// The coast continues the run-out's closing speed and eases it to zero.
+const SETTLE_DISTANCE = RUN_OUT_END_SPEED * SETTLE / 2
+/** The finale's place on the handheld clock, after the three chapters. */
+const FINALE_CLOCK = 3.15 + 2.3 + 2.8 + JUMP_SHOT_START
+const sweepPoint = new Vector3()
+const smoother = (t: number) => t * t * t * (t * (t * 6 - 15) + 10)
+function bezier(a: Vector3, b: Vector3, c: Vector3, d: Vector3, t: number, out: Vector3) {
+  const u = 1 - t
+  return out.set(
+    u * u * u * a.x + 3 * u * u * t * b.x + 3 * u * t * t * c.x + t * t * t * d.x,
+    u * u * u * a.y + 3 * u * u * t * b.y + 3 * u * t * t * c.y + t * t * t * d.y,
+    u * u * u * a.z + 3 * u * u * t * b.z + 3 * u * t * t * c.z + t * t * t * d.z,
+  )
 }

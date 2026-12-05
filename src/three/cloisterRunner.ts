@@ -4,7 +4,7 @@ import { applyCloisterSilhouette } from "./cloisterSilhouette"
 import { createLeapClip } from "./cloisterLeap"
 import { readBytes } from "./fetchProgress"
 
-export const RUNNER_BYTES = 1_467_712
+export const RUNNER_BYTES = 1_712_440
 
 export type RunnerBlend = {
   action: string

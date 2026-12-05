@@ -5,7 +5,7 @@
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
   "file": "altair.glb",
-  "sha256": "9f82e666f9340017993922175c94ebc14366115370f1897708ae80972dfeaee9",
+  "sha256": "0f043397f2bc35d7fa454b8abee2ad381f1429760a6ec00f81928acd22fb6acc",
   "sourceGeometrySha256": "f6ea21a6090b3a2ff112e5405194ee1e24636cd4097a5b20876accf5a9b2e318",
   "downloadedSource": "Official Sketchfab glTF download; 14 static meshes, no skeleton or animations",
   "sourceTriangles": 23590,
@@ -30,7 +30,10 @@
     "jump",
     "takeoff",
     "land",
-    "vault"
+    "vault",
+    "ninjaStart",
+    "ninjaAir",
+    "ninjaLand"
   ],
   "meshes": [
     {
@@ -117,5 +120,16 @@
       "vertices": 1927,
       "triangles": 2536
     }
-  ]
+  ],
+  "addedClips": {
+    "source": "Quaternius, Universal Animation Library 2 [Standard], UAL2_Standard.glb (Root Motion disabled)",
+    "sourceUrl": "https://quaternius.itch.io/universal-animation-library-2",
+    "license": "CC0",
+    "clips": {
+      "NinjaJump_Start": "ninjaStart",
+      "NinjaJump_Idle_Loop": "ninjaAir",
+      "NinjaJump_Land": "ninjaLand"
+    },
+    "retargeting": "Per-bone rotation relative to each rig's rest pose; hip translation scaled by pelvis height ratio; scale and other translations dropped."
+  }
 }

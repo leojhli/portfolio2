@@ -14,6 +14,8 @@ import {
   easedStep,
 } from "./cloisterTimeline"
 
+const SOUND_OF: Record<string, string> = { ninjaStart: "jump", ninjaAir: "jump", ninjaLand: "land" }
+
 /** One renderer throughout the film. Reading poses are still images on the GPU:
  * no render loop runs until playback, resize, or an actual orbit gesture. */
 export default function CloisterView(props: CloisterSceneProps) {
@@ -156,9 +158,11 @@ export default function CloisterView(props: CloisterSceneProps) {
             if (rawPose) runner.sample(rawPose[0], rawPose[1])
             const say = latest.current.onSound
             if (say && phase === "playing" && !seek) {
+              // The ninja leap is heard as the jump and landing it replaced.
+              const action = SOUND_OF[p.action] ?? p.action
               const cycle = runner.actionDurations.run || 1
               const strides =
-                p.action === "run"
+                action === "run"
                   ? runner.footfalls.reduce(
                       (sum, at) => sum + Math.floor((p.actionTime - at) / cycle),
                       0,
@@ -170,43 +174,43 @@ export default function CloisterView(props: CloisterSceneProps) {
                 // frames on a slow device.
                 const landed =
                   (heard.falling && y >= heard.y - 1e-5) ||
-                  (heard.airborne && p.action === "run")
-                if (p.action !== heard.action) {
-                  if (p.action === "vault") say({ kind: "vault" })
-                  else if (p.action === "climb") say({ kind: "mount" })
+                  (heard.airborne && action === "run")
+                if (action !== heard.action) {
+                  if (action === "vault") say({ kind: "vault" })
+                  else if (action === "climb") say({ kind: "mount" })
                   else if (
-                    p.action === "takeoff" ||
-                    (p.action === "jump" && heard.action === "run")
+                    action === "takeoff" ||
+                    (action === "jump" && heard.action === "run")
                   )
                     say({ kind: "takeoff" })
                 }
                 if (heard.airborne && landed)
                   say({ kind: "land", weight: heard.action === "vault" ? .45 : 1 })
                 else if (
-                  p.action === "run" &&
+                  action === "run" &&
                   heard.action === "run" &&
                   strides > heard.strides &&
                   strides - heard.strides < 3
                 )
                   say({ kind: "step" })
                 heard = {
-                  action: p.action,
+                  action: action,
                   strides,
                   y,
                   falling: y < heard.y - 1e-5,
                   airborne:
-                    p.action === "jump" || p.action === "vault" || p.action === "land"
-                      ? !(heard.airborne && landed) && (heard.airborne || p.action !== "land")
+                    action === "jump" || action === "vault" || action === "land"
+                      ? !(heard.airborne && landed) && (heard.airborne || action !== "land")
                       : false,
                 }
               } else
                 // A chapter can stop the film mid-vault; it resumes in the air.
                 heard = {
-                  action: p.action,
+                  action: action,
                   strides,
                   y,
                   falling: false,
-                  airborne: p.action === "vault" || p.action === "jump",
+                  airborne: action === "vault" || action === "jump",
                 }
               say({
                 kind: "air",

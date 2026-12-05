@@ -72,13 +72,16 @@ export function createCloisterInk(renderer: THREE.WebGLRenderer) {
             vec2 velocity = (vUv - oldUv) * shutter;
             vec2 pixels = velocity * viewport;
             float distance = length(pixels);
-            // Three CSS pixels at most. The weighted centre retains the contour;
-            // current-frame taps cannot leave a ghost from an earlier shot.
-            velocity *= min(1.0, 3.0 / max(distance, 0.00001));
+            // Six CSS pixels at most, enough to streak a whip pan. The weighted
+            // centre retains the contour; current-frame taps cannot leave a
+            // ghost from an earlier shot.
+            velocity *= min(1.0, 6.0 / max(distance, 0.00001));
             vec2 margin = 0.5 / viewport;
-            ink *= 0.72;
-            ink += texture2D(drawing, clamp(vUv + velocity * 0.5, margin, 1.0 - margin)).rgb * 0.10;
-            ink += texture2D(drawing, clamp(vUv - velocity * 0.5, margin, 1.0 - margin)).rgb * 0.10;
+            ink *= 0.6;
+            ink += texture2D(drawing, clamp(vUv + velocity * 0.33, margin, 1.0 - margin)).rgb * 0.09;
+            ink += texture2D(drawing, clamp(vUv - velocity * 0.33, margin, 1.0 - margin)).rgb * 0.09;
+            ink += texture2D(drawing, clamp(vUv + velocity * 0.67, margin, 1.0 - margin)).rgb * 0.07;
+            ink += texture2D(drawing, clamp(vUv - velocity * 0.67, margin, 1.0 - margin)).rgb * 0.07;
             ink += texture2D(drawing, clamp(vUv + velocity, margin, 1.0 - margin)).rgb * 0.04;
             ink += texture2D(drawing, clamp(vUv - velocity, margin, 1.0 - margin)).rgb * 0.04;
           }
