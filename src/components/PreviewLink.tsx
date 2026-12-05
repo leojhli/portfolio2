@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
+import { createPortal } from "react-dom"
 
 const AsciiPreview = lazy(() => import("./AsciiPreview"))
 
@@ -77,7 +78,8 @@ export default function PreviewLink({
   return (
     <span className="pv-wrap">
       {link}
-      {card && (
+      {card &&
+        createPortal(
         <span
           className="pv-card"
           data-kind={preview.kind}
@@ -105,8 +107,11 @@ export default function PreviewLink({
             )}
           </span>
           {preview.caption && <span className="pv-caption">{preview.caption}</span>}
-        </span>
-      )}
+        </span>,
+          // At the page root: a moving or scaled ancestor would otherwise
+          // become the frame the card's window coordinates are measured in.
+          anchor.current?.closest(".rs-page") ?? document.body,
+        )}
     </span>
   )
 }

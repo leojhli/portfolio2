@@ -20,6 +20,29 @@ export default function QuickviewBackdrop() {
     return () => scheme?.removeEventListener?.("change", change)
   }, [])
 
+  // Scrolling swings the camera from a low view of the hills toward a map
+  // seen from above, and the hills swell midway. Still with reduced motion.
+  const [view, setView] = useState({ tilt: 30, lift: 1.15 })
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      const t = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
+      setView({ tilt: Math.round(30 + 34 * t), lift: +(1.15 + 0.5 * Math.sin(t * Math.PI)).toFixed(2) })
+    }
+    const schedule = () => {
+      if (!raf) raf = window.requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener("scroll", schedule, { passive: true })
+    return () => {
+      window.removeEventListener("scroll", schedule)
+      window.cancelAnimationFrame(raf)
+    }
+  }, [])
+
   return (
     <div className="rs-backdrop" aria-hidden="true">
       <Topography
@@ -28,8 +51,8 @@ export default function QuickviewBackdrop() {
         lightMode={!dark}
         lineCount={26}
         lineWidth={1}
-        elevation={1.15}
-        tilt={36}
+        elevation={view.lift}
+        tilt={view.tilt}
         speed={0.12}
         glow={dark ? 0.35 : 0}
         fog={0.45}

@@ -227,23 +227,61 @@ a.rs-hl-link:hover { background: color-mix(in srgb, var(--accent) 45%, transpare
 
 /* Scroll choreography (see QuickviewScroll.tsx). Nothing is hidden until the
    script has marked the page, so the page reads fine without it. */
-.rs-page[data-fx] [data-reveal] {
-  opacity: 0;
-  transform: translate3d(0, 22px, 0);
+.rs-page[data-fx] [data-reveal] { opacity: 0; transition: opacity .6s ease var(--d, 0ms); }
+.rs-page[data-fx] [data-reveal][data-shown] { opacity: 1; }
+.rs-page[data-fx="move"] [data-reveal] {
+  transform: translate3d(0, 40px, 0);
   transition:
-    opacity .7s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms),
-    transform .9s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
-    filter .8s ease var(--d, 0ms);
+    opacity .8s cubic-bezier(.2, .7, .2, 1) var(--d, 0ms),
+    transform 1s cubic-bezier(.16, 1, .3, 1) var(--d, 0ms),
+    filter .9s ease var(--d, 0ms);
 }
-.rs-page[data-fx] [data-reveal="soft"] { filter: blur(8px); }
-.rs-page[data-fx] [data-reveal="pop"] { transform: translate3d(0, 10px, 0) scale(.82); }
-.rs-page[data-fx] [data-reveal][data-shown] { opacity: 1; transform: none; filter: none; }
+.rs-page[data-fx="move"] [data-reveal="soft"] { filter: blur(10px); }
+.rs-page[data-fx="move"] [data-reveal="pop"] { transform: translate3d(0, 14px, 0) scale(.7); }
+.rs-page[data-fx="move"] [data-reveal][data-shown] { transform: none; filter: none; }
 /* Each entry's colour bar draws down once the entry has arrived. */
-.rs-page[data-fx] .rs-entries > li::before { transform: scaleY(0); transform-origin: top; transition: transform 1.1s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0ms) + 150ms); }
-.rs-page[data-fx] .rs-entries > li[data-shown]::before { transform: scaleY(1); }
+.rs-page[data-fx="move"] .rs-entries > li::before { transform: scaleY(0); transform-origin: top; transition: transform 1.2s cubic-bezier(.16, 1, .3, 1) calc(var(--d, 0ms) + 200ms); }
+.rs-page[data-fx="move"] .rs-entries > li[data-shown]::before { transform: scaleY(1); }
+
+/* Motion tied to the scroll position itself, where the browser supports it:
+   entries swell to full size through the middle of the window and recede at
+   the edges, and headings track in from the left as they arrive. These use
+   the separate scale and translate properties so they combine with the
+   reveal above instead of replacing it. */
+@supports (animation-timeline: view()) {
+  .rs-page[data-fx="move"] .rs-entries > li {
+    animation: rs-depth linear both;
+    animation-timeline: view();
+    animation-range: cover 0% cover 100%;
+  }
+  .rs-page[data-fx="move"] .rs-main section > h2 {
+    animation: rs-track linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 40%;
+  }
+  .rs-page[data-fx="move"] .rs-skills > div,
+  .rs-page[data-fx="move"] .rs-dash > li {
+    animation: rs-slide linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 35%;
+  }
+}
+@keyframes rs-depth {
+  0% { scale: .9; }
+  28%, 72% { scale: 1; }
+  100% { scale: .95; }
+}
+@keyframes rs-track {
+  from { translate: -48px 0; letter-spacing: .5em; }
+  to { translate: 0 0; letter-spacing: .14em; }
+}
+@keyframes rs-slide {
+  from { translate: 36px 0; }
+  to { translate: 0 0; }
+}
 /* The name drifts up a little as the page scrolls past it. (Only the name:
    a moved ancestor would misplace the hover cards of the links below it.) */
-.rs-page[data-fx] .rs-main h1 { translate: 0 var(--drift, 0px); }
+.rs-page[data-fx="move"] .rs-main h1 { translate: 0 var(--drift, 0px); }
 
 .rs-progress {
   position: fixed; top: 0; left: 0; right: 0; z-index: 3; height: 2px;

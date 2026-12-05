@@ -24,7 +24,7 @@ type Section = { id: string; label: string; colour: string }
  * window, a progress line across the top takes the colour of the section
  * being read, the introduction drifts up as the page scrolls past it, and on
  * wide screens an index beside the column marks the current section.
- * Visitors who prefer reduced motion get the index and progress line only.
+ * Visitors who prefer reduced motion get plain fades, with nothing moving.
  */
 export default function QuickviewScroll() {
   const [sections, setSections] = useState<Section[]>([])
@@ -41,14 +41,15 @@ export default function QuickviewScroll() {
         colour: getComputedStyle(h).getPropertyValue("--h2").trim() || "currentColor",
       })),
     )
-    const still =
-      typeof IntersectionObserver === "undefined" || !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    // With reduced motion, content still arrives, but as a plain fade.
+    const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    const observe = typeof IntersectionObserver !== "undefined"
 
     // Reveal on scroll. Elements entering together are staggered in page order.
     let seen: IntersectionObserver | undefined
     let pending: HTMLElement[] = []
-    if (!still) {
-      page.dataset.fx = ""
+    if (observe) {
+      page.dataset.fx = still ? "fade" : "move"
       const targets: HTMLElement[] = []
       for (const [selector, style] of REVEALS)
         for (const element of page.querySelectorAll<HTMLElement>(selector)) {
