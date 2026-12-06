@@ -42,7 +42,7 @@ export function medianLength(points: number[][]) {
   return length
 }
 
-/** A brush presses in, travels, then eases off at the end of the stroke. */
+/** Eases in, travels, then eases off at the end of the stroke. */
 export const brushEase = (x: number) =>
   x < 0.5 ? 2 * x * x : 1 - (-2 * x + 2) ** 2 / 2
 
@@ -57,10 +57,17 @@ export function strokeProgress(
   return ease((t - stroke.start) / (stroke.end - stroke.start))
 }
 
-/** The brush's pace for 李嘉和: about four and a half seconds for all 29 strokes. */
-export const brushPace: InkPace = {
+/** The pace for 李嘉和: about four and a half seconds for all 29 strokes. */
+export const chinesePace: InkPace = {
   speed: 0.25,
   minimum: 90,
   lift: 45,
   rest: 200,
+}
+
+/** How hot a cut is: 1 while the laser is on it, cooling to 0 over `cool` ms. */
+export function strokeHeat(stroke: InkStroke, t: number, cool: number) {
+  if (t < stroke.start) return 0
+  if (t <= stroke.end) return 1
+  return Math.max(0, 1 - (t - stroke.end) / cool)
 }

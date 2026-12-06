@@ -76,14 +76,22 @@ test("stroke progress is clamped and eased, and medians measure their length", (
   )
 })
 
-test("the whole Chinese name is brushed in a few seconds", () => {
+test("the whole Chinese name is written in a few seconds", () => {
   const timing = ink.inkTimeline(
     strokes.chineseCharacters.map((c) => c.medians.map(ink.medianLength)),
-    ink.brushPace,
+    ink.chinesePace,
   )
   assert.equal(timing.strokes.length, 29)
   assert.ok(
     timing.total > 3000 && timing.total < 6000,
     `took ${timing.total}ms`,
   )
+})
+
+test("a cut is hot while engraved and cools afterwards", () => {
+  const stroke = { start: 100, end: 200, group: 0 }
+  assert.equal(ink.strokeHeat(stroke, 50, 400), 0)
+  assert.equal(ink.strokeHeat(stroke, 150, 400), 1)
+  assert.equal(ink.strokeHeat(stroke, 400, 400), 0.5)
+  assert.equal(ink.strokeHeat(stroke, 900, 400), 0)
 })

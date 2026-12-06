@@ -3,7 +3,7 @@ import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/comm
 import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
-import NameSignature from "./NameSignature"
+import NameEngraving from "./NameEngraving"
 import FilmReel from "./FilmReel"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
@@ -95,7 +95,7 @@ export default function ResumePage() {
       </header>
 
       <main className="rs-main">
-        <NameSignature />
+        <NameEngraving />
         <p className="rs-lead">
           I study{" "}
           <PreviewLink className="rs-hl rs-hl-link" style={tint(UW_GOLD)} href={c.education.programUrl} preview={c.education.programPreview}>
