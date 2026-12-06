@@ -598,6 +598,42 @@ export default function CinematicPortfolio() {
                     ))}
                   </ol>
                 ) : null}
+                {c.nonTechnical.length > 0 && (
+                  <>
+                    <h3 className="cine-subhead">Outside tech</h3>
+                    <ul className="cine-entry-list cine-roles-plain">
+                      {c.nonTechnical.map((item) => (
+                        <li key={item.id}>
+                          {item.logo ? (
+                            <img
+                              className="cine-role-logo"
+                              src={item.logo}
+                              alt=""
+                              width="40"
+                              height="40"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <span className="cine-role-logo" aria-hidden="true" />
+                          )}
+                          <p>
+                            {item.role}{" "}
+                            <span className="cine-role-at">
+                              @{" "}
+                              {item.url ? (
+                                <a href={item.url} target="_blank" rel="noreferrer">
+                                  {item.organization}
+                                </a>
+                              ) : (
+                                item.organization
+                              )}
+                            </span>
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
               </>
             )}
             {index === 1 && (
