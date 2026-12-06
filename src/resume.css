@@ -179,6 +179,18 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 #rs-education { --h2: #bc8c30; }
 #rs-skills { --h2: #4e9cda; }
 #rs-contact { --h2: #ce7499; }
+#rs-other-work { --h2: #d08a4e; }
+
+/* Non-technical experience: folded away until its heading is pressed. */
+.rs-fold { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
+.rs-fold-chevron { color: var(--rs-muted); transition: transform .25s ease, color .15s ease; }
+.rs-fold:hover .rs-fold-chevron { color: var(--rs-fg); }
+.rs-fold[aria-expanded="true"] .rs-fold-chevron { transform: rotate(180deg); }
+.rs-fold-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .25s ease; }
+.rs-fold-body > * { min-height: 0; overflow: hidden; }
+.rs-fold-body[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
+#rs-other-work-list .rs-org { margin: 2px 0; }
+@media (prefers-reduced-motion: reduce) { .rs-fold-body, .rs-fold-chevron { transition: none; } }
 
 .rs-dash li::before { color: var(--accent); font-weight: 700; }
 .rs-entries > li { position: relative; }

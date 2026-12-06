@@ -57,6 +57,8 @@ export default function ResumePage() {
   }, [])
   // The top edge only blurs once there is text scrolling under it.
   const [scrolled, setScrolled] = useState(false)
+  // Non-technical experience starts folded away; its heading opens it.
+  const [otherOpen, setOtherOpen] = useState(false)
   useEffect(() => {
     const check = () => setScrolled(window.scrollY > 24)
     check()
@@ -158,6 +160,32 @@ export default function ResumePage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="rs-other-work">
+          <h2 id="rs-other-work">
+            <button
+              type="button"
+              className="rs-fold"
+              aria-expanded={otherOpen}
+              aria-controls="rs-other-work-list"
+              onClick={() => setOtherOpen((open) => !open)}
+            >
+              <Decrypt text="Non-Technical Experience" />
+              <svg className="rs-fold-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </button>
+          </h2>
+          <div id="rs-other-work-list" className="rs-fold-body" data-open={otherOpen} inert={!otherOpen}>
+            <ul className="rs-dash">
+              {c.nonTechnical.map((item) => (
+                <li key={item.id} style={tint(item.accent)}>
+                  {item.role} @ <Org item={item} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
 
         <section aria-labelledby="rs-projects">
