@@ -10,6 +10,7 @@ import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
+import ProjectFigure from "./ProjectFigure"
 import ClickSounds from "./ClickSounds"
 import Cursor from "./Cursor"
 import "../resume.css"
@@ -209,6 +210,7 @@ export default function ResumePage() {
                     {item.technologies.join(" · ")}
                   </span>
                 </div>
+                <ProjectFigure id={item.id} />
                 {(item.points?.length ? item.points : [item.summary]).map((point) => (
                   <p key={point}>
                     <Rich text={point} accent={item.accent} />

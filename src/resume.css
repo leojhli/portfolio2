@@ -421,3 +421,27 @@ a.rs-hl-link:hover { color: var(--accent); }
 .nf-ways li:first-child a { border-color: var(--rs-fg); background: var(--rs-fg); color: var(--rs-bg); }
 .nf-ways kbd { color: var(--rs-muted); font: 11px "Geist Mono", monospace; }
 @media (prefers-reduced-motion: reduce) { .nf-ways :is(a, button) { transition: none; } .nf-ways :is(a, button):hover { transform: none; } }
+
+/* Project figures: a small rotating point cloud per project, drawn from what
+   the project does. Text always comes first: on wide screens the figure sits
+   in the empty right margin beside its entry, so the reading column doesn't
+   move; narrower, it floats small at the entry's right edge. */
+.rs-entries > li { display: flow-root; }
+.rs-figure { float: right; width: 132px; margin: 4px 0 8px 16px; }
+.rs-figure canvas { display: block; width: 100%; height: 104px; cursor: grab; touch-action: pan-y; }
+.rs-figure canvas:active { cursor: grabbing; }
+.rs-figure figcaption { margin-top: 2px; font: 10px/1.35 "Geist Mono", monospace; color: var(--rs-muted); text-align: center; }
+@media (min-width: 1240px) {
+  .rs-figure { position: absolute; top: 12px; left: calc(100% + 48px); float: none; width: 232px; margin: 0; padding: 8px 10px 10px; border: 1px solid var(--rs-line); border-radius: 8px; background: color-mix(in srgb, var(--rs-bg) 88%, transparent); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .rs-entries > li:first-child .rs-figure { top: -4px; }
+  .rs-figure canvas { height: 168px; }
+  .rs-figure figcaption { text-align: left; }
+}
+/* Phones: no float squeezing the bullets; a short strip under them. */
+@media (max-width: 560px) {
+  .rs-entries > li:has(.rs-figure) { display: flex; flex-direction: column; }
+  .rs-entries > li:has(.rs-figure) > .rs-try { align-self: flex-start; }
+  .rs-figure { order: 1; float: none; width: 100%; margin: 10px 0 0; }
+  .rs-figure canvas { height: 76px; }
+}
+@media print { .rs-figure { display: none; } }
