@@ -32,14 +32,13 @@ export type Experience = {
 }
 /** 3D landmark that stands for a project on the Projects planet. */
 export type Landmark = "lighthouse" | "observatory" | "rocket" | "windmill" | "antenna"
-/** A short silent demo loop for Quickview (rendered from demos/ with Remotion). */
+/** A short, silent, text-free loop beside a project on Quickview, rendered
+ *  from demos/ with Remotion. `base` + "-light.mp4" / "-dark.mp4" (and .webp
+ *  posters) follow the visitor's colour scheme. */
 export type DemoClip = {
-  src: string
-  poster: string
-  /** What the clip shows, for screen readers. */
+  base: string
+  /** What the loop shows, for screen readers. */
   label: string
-  /** A few words under the clip. */
-  caption: string
 }
 export type Project = {
   id: string
@@ -210,10 +209,8 @@ const content = {
     {
       id: "betago",
       demoClip: {
-        src: "/projects/demos/betago.mp4",
-        poster: "/projects/demos/betago.webp",
-        label: "BetaGo's board playing a full game while the search runs 64 simulations a move, and the search time dropping from 312 to 115 ms.",
-        caption: "The board timelapse + search speed-up",
+        base: "/projects/demos/betago",
+        label: "A Go board filling up, a ring marking each point the search picks before the stone lands.",
       },
       landmark: "lighthouse",
       title: "BetaGo",
@@ -236,10 +233,8 @@ const content = {
     {
       id: "video-to-ascii",
       demoClip: {
-        src: "/projects/demos/video-to-ascii.mp4",
-        poster: "/projects/demos/video-to-ascii.webp",
-        label: "A clip with a divider sweeping across it: real video on one side, its live ASCII rendering on the other.",
-        caption: "Video on the left, ASCII on the right",
+        base: "/projects/demos/video-to-ascii",
+        label: "A soft shape drifting behind a sweeping divider, drawn smoothly on one side and in text glyphs on the other.",
       },
       landmark: "observatory",
       title: "Video to ASCII",
@@ -260,14 +255,12 @@ const content = {
     {
       id: "did-you-even-listen",
       demoClip: {
-        src: "/projects/demos/did-you-even-listen.mp4",
-        poster: "/projects/demos/did-you-even-listen.webp",
-        label: "Recording a lecture while typing notes, then Get Feedback marking a wrong formula and asking a question about it.",
-        caption: "Write your own notes, then get feedback",
+        base: "/projects/demos/did-you-even-listen",
+        label: "A lecture waveform flowing above lines of notes, with a gap in the notes outlined.",
       },
-      video: "/projects/demos/did-you-even-listen.mp4",
-      poster: "/projects/demos/did-you-even-listen.webp",
-      mediaLabel: "Recording a lecture while typing notes, then Get Feedback marking a wrong formula and asking a question about it.",
+      video: "/projects/demos/did-you-even-listen-dark.mp4",
+      poster: "/projects/demos/did-you-even-listen-dark.webp",
+      mediaLabel: "A lecture waveform flowing above lines of notes, with a gap in the notes outlined.",
       landmark: "rocket",
       title: "Did You Even Listen",
       accent: "#ce7499",
@@ -284,14 +277,12 @@ const content = {
     {
       id: "scriba",
       demoClip: {
-        src: "/projects/demos/scriba.mp4",
-        poster: "/projects/demos/scriba.webp",
-        label: "A paused video, Scriba's paper scroll unrolling with a translation of the line just said, and shadowing the line.",
-        caption: "Pause and the scroll unrolls",
+        base: "/projects/demos/scriba",
+        label: "A paper scroll unrolling with lines of writing, one of them highlighted.",
       },
-      video: "/projects/demos/scriba.mp4",
-      poster: "/projects/demos/scriba.webp",
-      mediaLabel: "A paused video, Scriba's paper scroll unrolling with a translation of the line just said, and shadowing the line.",
+      video: "/projects/demos/scriba-dark.mp4",
+      poster: "/projects/demos/scriba-dark.webp",
+      mediaLabel: "A paper scroll unrolling with lines of writing, one of them highlighted.",
       landmark: "windmill",
       title: "Scriba",
       accent: "#d07e4e",
@@ -308,14 +299,12 @@ const content = {
     {
       id: "roboflow-frame-timing",
       demoClip: {
-        src: "/projects/demos/roboflow-frame-timing.mp4",
-        poster: "/projects/demos/roboflow-frame-timing.webp",
-        label: "Frames from a bursty camera marked processed or dropped, with 29% inferred in auto mode and 79% with WAIT filling.",
-        caption: "Real run data: 29% → 79% of frames",
+        base: "/projects/demos/roboflow-frame-timing",
+        label: "Camera frames streaming in bursts: inferred frames stand up, dropped frames fall short and fade.",
       },
-      video: "/projects/demos/roboflow-frame-timing.mp4",
-      poster: "/projects/demos/roboflow-frame-timing.webp",
-      mediaLabel: "Frames from a bursty camera marked processed or dropped, with 29% inferred in auto mode and 79% with WAIT filling.",
+      video: "/projects/demos/roboflow-frame-timing-dark.mp4",
+      poster: "/projects/demos/roboflow-frame-timing-dark.webp",
+      mediaLabel: "Camera frames streaming in bursts: inferred frames stand up, dropped frames fall short and fade.",
       landmark: "antenna",
       title: "Uneven Cameras vs. Roboflow Inference",
       accent: "#7991df",
