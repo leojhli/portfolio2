@@ -361,3 +361,13 @@ a.rs-hl-link:hover { background: color-mix(in srgb, var(--accent) 45%, transpare
 .nf-ways li:first-child a { border-color: var(--rs-fg); background: var(--rs-fg); color: var(--rs-bg); }
 .nf-ways kbd { color: var(--rs-muted); font: 11px "Geist Mono", monospace; }
 @media (prefers-reduced-motion: reduce) { .nf-ways :is(a, button) { transition: none; } .nf-ways :is(a, button):hover { transform: none; } }
+
+/* Projects with a still show it as dots beside the entry, sharpening while the
+   entry is hovered or focused (see DotThumbnail.tsx). */
+.rs-project { display: grid; grid-template-columns: minmax(0, 1fr) 168px; column-gap: 22px; align-items: start; }
+.rs-project > * { grid-column: 1; }
+.rs-project > .rs-thumb { grid-column: 2; grid-row: 1 / span 8; width: 100%; aspect-ratio: 4 / 3; margin-top: 2px; color: var(--rs-fg); }
+@media (max-width: 600px) {
+  .rs-project { grid-template-columns: minmax(0, 1fr); }
+  .rs-project > .rs-thumb { grid-column: 1; grid-row: auto; aspect-ratio: 16 / 9; margin: 4px 0 12px; }
+}

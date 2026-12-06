@@ -8,6 +8,7 @@ import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
+import DotThumbnail from "./DotThumbnail"
 import PreviewLink from "./PreviewLink"
 import "../resume.css"
 
@@ -165,7 +166,15 @@ export default function ResumePage() {
           </h2>
           <ol className="rs-entries">
             {c.projects.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
+              <li key={item.id} style={tint(item.accent)} className={item.cover ? "rs-project" : undefined} data-dot-thumb>
+                {item.cover && (
+                  <DotThumbnail
+                    className="rs-thumb"
+                    src={item.cover}
+                    focus={item.coverFocus}
+                    alt={item.mediaLabel ?? `${item.title}, a still from the project`}
+                  />
+                )}
                 <div className="rs-entry-head">
                   <h3>
                     {item.repoUrl ? (
