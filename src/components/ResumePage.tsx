@@ -11,7 +11,10 @@ import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
+import ClickSounds from "./ClickSounds"
+import Cursor from "./Cursor"
 import "../resume.css"
+import "../cursor.css"
 
 const c = getContent()
 const filled = (value: string | undefined) =>
@@ -48,7 +51,7 @@ function Org({ item }: { item: Pick<Experience, "organization" | "logo" | "url" 
   )
 }
 
-/** Quickview: everything on one quiet page, with no film, sound or waiting. */
+/** Quickview: everything on one quiet page, with no film or waiting. */
 export default function ResumePage() {
   useEffect(() => {
     document.title = `${c.profile.displayName} — ${c.profile.chineseName}`
@@ -92,6 +95,7 @@ export default function ResumePage() {
           <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">
             {commandShortcut()}
           </button>
+          <ClickSounds />
         </nav>
       </header>
 
@@ -262,6 +266,7 @@ export default function ResumePage() {
       </footer>
       {/* The record player stays in the bottom-right corner while the page scrolls. */}
       <Turntable />
+      <Cursor />
     </div>
   )
 }

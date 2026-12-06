@@ -1,0 +1,40 @@
+/* Quickview's cursor: a dot on the pointer and a ring a beat behind.
+   White with a difference blend reads on the light and the dark page. */
+html[data-cursor="custom"],
+html[data-cursor="custom"] * { cursor: none !important; }
+html[data-cursor="custom"] :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select, [contenteditable=""], [contenteditable="true"]) { cursor: auto !important; }
+
+.cx { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; mix-blend-mode: difference; transition: opacity .2s ease; }
+.cx[data-hidden="true"], .cx[data-mode="native"] { opacity: 0; }
+.cx-dot, .cx-ring, .cx-ripple { position: absolute; left: 0; top: 0; will-change: transform; }
+.cx-dot > span, .cx-ring > span { position: absolute; left: 0; top: 0; display: block; translate: -50% -50%; background: #fff; }
+
+/* The dot: a 6px bead, or a caret over text. */
+.cx-dot > span { width: 6px; height: 6px; border-radius: 3px; transition: width .18s cubic-bezier(.2,.9,.3,1.2), height .18s cubic-bezier(.2,.9,.3,1.2), border-radius .18s, opacity .15s, scale .12s; }
+.cx[data-mode="text"] .cx-dot > span { width: 2px; height: 20px; border-radius: 1px; }
+.cx[data-mode="press"] .cx-dot > span { opacity: 0; scale: .3; }
+.cx[data-down="true"] .cx-dot > span { scale: .6; }
+
+/* The ring: an outline that swells into a filled lens on anything pressable. */
+.cx-ring > span { width: 30px; height: 30px; border-radius: 50%; background: transparent; box-shadow: inset 0 0 0 1.5px #fff; transition: width .32s cubic-bezier(.2,.9,.25,1.15), height .32s cubic-bezier(.2,.9,.25,1.15), background-color .25s ease, opacity .2s ease, scale .16s cubic-bezier(.3,1.6,.5,1); }
+.cx[data-mode="text"] .cx-ring > span { width: 12px; height: 12px; opacity: 0; }
+.cx[data-mode="press"] .cx-ring > span { width: 46px; height: 46px; background-color: #fff; }
+.cx[data-down="true"] .cx-ring > span { scale: .78; transition-duration: .32s, .32s, .25s, .2s, .08s; }
+
+/* Each press sends out one ring. */
+.cx-ripple { display: block; }
+.cx-ripple::before { content: ""; position: absolute; left: 0; top: 0; width: 64px; height: 64px; translate: -50% -50%; border-radius: 50%; box-shadow: inset 0 0 0 1.5px #fff; animation: cx-ripple .5s cubic-bezier(.15,.7,.3,1) forwards; }
+@keyframes cx-ripple { from { scale: .25; opacity: .9; } to { scale: 1; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-dot > span, .cx-ring > span { transition-duration: 0s !important; }
+}
+@media print { .cx { display: none; } }
+
+/* The speaker in the top bar that mutes the click sounds. */
+.rs-sound { align-self: center; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--rs-muted); transition: color .2s; }
+.rs-sound:hover, .rs-sound[data-on="true"] { color: var(--rs-fg); }
+.rs-sound .rs-sound-mute { opacity: 0; }
+.rs-sound[data-on="false"] .rs-sound-wave { opacity: 0; }
+.rs-sound[data-on="false"] .rs-sound-mute { opacity: 1; }
+.rs-sound path { transition: opacity .2s; }
