@@ -266,21 +266,6 @@ const content = {
       ],
       repoUrl: "https://github.com/leojhli/roboflow-frame-timing",
     },
-    {
-      id: "codeproof",
-      landmark: "lighthouse",
-      title: "CodeProof",
-      accent: "#4e9cda",
-      summary:
-        "A Hack the North project that helps you understand the code you build with AI. A VS Code extension captures your saved changes, a local model asks you to explain them and grades your answer, and AI coding help unlocks only after you pass. Everything runs locally with Ollama, with no paid API.",
-      technologies: ["Python", "FastAPI", "React", "VS Code API", "Ollama", "SQLite"],
-      points: [
-        "Built a VS Code extension that captures saved Git changes within an approved folder scope, previews them for approval and stores the local access token securely.",
-        "Built a FastAPI backend and React dashboard that generate and grade questions about each change with a local qwen2.5-coder model through Ollama, and gate Managed Ask AI behind a passing answer.",
-        "Added SQLite learning history, 30-day retention of source excerpts, opt-in telemetry that excludes code and prompts, and pytest plus end-to-end tests.",
-      ],
-      repoUrl: "https://github.com/leojhli/HackTheNorth",
-    },
   ] as Project[],
   beyond: {
     intro:
