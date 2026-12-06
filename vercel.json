@@ -1,6 +1,7 @@
 {
-  "rewrites": [
-    { "source": "/quickview", "destination": "/index.html" },
-    { "source": "/resume", "destination": "/index.html" }
-  ]
+  "redirects": [
+    { "source": "/quickview", "destination": "/", "permanent": true },
+    { "source": "/resume", "destination": "/", "permanent": true }
+  ],
+  "rewrites": [{ "source": "/film", "destination": "/index.html" }]
 }

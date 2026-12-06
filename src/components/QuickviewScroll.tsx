@@ -1,10 +1,11 @@
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties } from "react"
 
 // What arrives as the reader scrolls, and how. "soft" also comes out of a
 // blur; "pop" grows in. Lists reveal one item after another.
 const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-main h1", "soft"],
   [".rs-lead", "soft"],
+  [".rs-film", "soft"],
   [".rs-main section > h2", "soft"],
   [".rs-dash > li"],
   [".rs-entries > li"],
@@ -29,6 +30,7 @@ type Section = { id: string; label: string; colour: string }
 export default function QuickviewScroll() {
   const [sections, setSections] = useState<Section[]>([])
   const [active, setActive] = useState(0)
+  const chosen = useRef<number | null>(null)
 
   useEffect(() => {
     const page = document.querySelector<HTMLElement>(".rs-page")
@@ -81,14 +83,23 @@ export default function QuickviewScroll() {
       const max = document.documentElement.scrollHeight - window.innerHeight
       const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0
       page.style.setProperty("--progress", progress.toFixed(4))
-      const line = window.innerHeight * 0.35
+      // A section is current once its heading passes the reading line. The
+      // closing sections are short and the page runs out of scroll before
+      // their headings get that high, so over the last stretch the line
+      // slides down the window and each still takes its turn.
+      const height = window.innerHeight
+      const remaining = Math.max(0, max - window.scrollY)
+      const reach = Math.min(1, Math.max(0, 1 - remaining / (height * 0.6)))
+      const line = height * (0.35 + 0.57 * reach)
       let current = 0
       heads.forEach((h, i) => {
         if (h.getBoundingClientRect().top < line) current = i
       })
       // At the very bottom the last section is current even if it is short.
       if (max > 0 && window.scrollY >= max - 2) current = heads.length - 1
-      setActive(current)
+      // A section chosen in the index stays marked while the page glides to
+      // it, even where the page cannot scroll its heading all the way up.
+      setActive(chosen.current ?? current)
       if (!still) page.style.setProperty("--drift", `${Math.min(window.scrollY, 600) * -0.18}px`)
       // A jump (a section link, the End key) can pass content without it ever
       // intersecting; whatever is already above the window simply appears.
@@ -105,14 +116,23 @@ export default function QuickviewScroll() {
     const schedule = () => {
       if (!raf) raf = window.requestAnimationFrame(update)
     }
+    // The reader taking the wheel again ends a choice made in the index.
+    const release = () => {
+      if (chosen.current === null) return
+      chosen.current = null
+      schedule()
+    }
     update()
     window.addEventListener("scroll", schedule, { passive: true })
     window.addEventListener("resize", schedule)
+    for (const type of ["wheel", "touchstart", "keydown"])
+      window.addEventListener(type, release, { passive: true })
     return () => {
       seen?.disconnect()
       window.cancelAnimationFrame(raf)
       window.removeEventListener("scroll", schedule)
       window.removeEventListener("resize", schedule)
+      for (const type of ["wheel", "touchstart", "keydown"]) window.removeEventListener(type, release)
       delete page.dataset.fx
     }
   }, [])
@@ -131,6 +151,8 @@ export default function QuickviewScroll() {
                   aria-current={i === active ? "true" : undefined}
                   onClick={(event) => {
                     event.preventDefault()
+                    chosen.current = i
+                    setActive(i)
                     document.getElementById(section.id)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })
                   }}
                 >

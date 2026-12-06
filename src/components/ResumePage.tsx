@@ -48,7 +48,7 @@ function Org({ item }: { item: Pick<Experience, "organization" | "logo" | "url" 
 /** Quickview: everything on one quiet page, with no film, sound or waiting. */
 export default function ResumePage() {
   useEffect(() => {
-    document.title = `${c.profile.displayName} — Quickview`
+    document.title = `${c.profile.displayName} — ${c.profile.chineseName}`
   }, [])
   // The top edge only blurs once there is text scrolling under it.
   const [scrolled, setScrolled] = useState(false)
@@ -78,14 +78,11 @@ export default function ResumePage() {
       </div>
       <QuickviewScroll />
       <header className="rs-top">
-        <a className="rs-brand" href="/" aria-label="Leo Li, watch the film">
+        <a className="rs-brand" href="/" aria-label="Leo Li, home">
           <Logo />
         </a>
         <nav aria-label="Modes">
-          <a href="/">Film</a>
-          <a href="/quickview" aria-current="page">
-            Quickview
-          </a>
+          <a href="/film">Film</a>
           <a href="/Leo_Li_Resume.pdf" target="_blank" rel="noreferrer">
             PDF ↗
           </a>
@@ -118,6 +115,11 @@ export default function ResumePage() {
           />
           , and I like building things people can see and touch.
         </p>
+        <a className="rs-film" href="/film">
+          <span className="rs-film-play" aria-hidden="true">▶</span>
+          Watch the film
+          <span className="rs-muted">a short run through a hand-drawn cloister</span>
+        </a>
 
         <section aria-labelledby="rs-now">
           <h2 id="rs-now">
@@ -261,7 +263,7 @@ export default function ResumePage() {
 
       <footer className="rs-foot">
         <span>© {new Date().getFullYear()} Leo Li</span>
-        <a href="/">Watch the film →</a>
+        <a href="/film">Watch the film →</a>
       </footer>
     </div>
   )

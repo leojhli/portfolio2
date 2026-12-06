@@ -58,6 +58,13 @@
 .rs-main h1 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
 .rs-main h1 span[lang] { margin-left: 8px; color: var(--rs-muted); font-weight: 400; font-size: 22px; letter-spacing: .1em; }
 .rs-lead { margin-top: 12px !important; font-size: 16px; }
+/* The film, offered under the introduction. */
+.rs-film { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; margin-top: 18px; padding: 8px 14px 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--rs-fg) 16%, transparent); border-radius: 999px;
+  color: var(--rs-fg); font-size: 13px; text-decoration: none; transition: border-color .2s, background-color .2s; }
+.rs-film:hover { border-color: color-mix(in srgb, var(--rs-fg) 45%, transparent); background: color-mix(in srgb, var(--rs-fg) 5%, transparent); }
+.rs-film-play { font-size: 10px; transition: transform .2s; }
+.rs-film:hover .rs-film-play { transform: translateX(2px); }
 
 .rs-main section { margin-top: 40px; }
 .rs-main h2 { margin-bottom: 14px; font: 500 11px/1.2 "Geist Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--rs-muted); }
@@ -108,7 +115,7 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
   .rs-org { white-space: normal; }
 }
 @media print {
-  .rs-top nav, .rs-foot a, .rs-backdrop { display: none; }
+  .rs-top nav, .rs-foot a, .rs-backdrop, .rs-film { display: none; }
   .rs-page { background: #fff; color: #000; }
   .rs-main { padding-top: 16px; }
 }

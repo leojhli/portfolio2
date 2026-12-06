@@ -60,7 +60,7 @@ export default function CommandMenu({ mode, go }: { mode: Mode; go: (mode: Mode)
             { id: "c-experience", group: "Go to", label: "Experience", hint: "Chapter", run: () => void (window.location.hash = "experience") },
             { id: "c-projects", group: "Go to", label: "Projects", hint: "Chapter", run: () => void (window.location.hash = "projects") },
             { id: "c-contact", group: "Go to", label: "Contact", hint: "Chapter", run: () => void (window.location.hash = "contact") },
-            { id: "quick", group: "Go to", label: "Quickview", hint: "Everything on one page", keywords: "resume summary", run: () => go("quick") },
+            { id: "quick", group: "Go to", label: "Home", hint: "Leave the film", keywords: "quickview resume summary exit", run: () => go("quick") },
           ]
         : [
             ...(
@@ -73,7 +73,7 @@ export default function CommandMenu({ mode, go }: { mode: Mode; go: (mode: Mode)
                 ["rs-contact", "Contact"],
               ] as const
             ).map(([id, label]): Command => ({ id, group: "Go to", label, hint: "Section", run: scrollTo(id) })),
-            { id: "film", group: "Go to", label: "The film", hint: "The cinematic cloister", keywords: "3d animation", run: () => go("film") },
+            { id: "film", group: "Go to", label: "Watch the film", hint: "The cinematic cloister", keywords: "3d animation movie", run: () => go("film") },
           ]
     const do_: Command[] = [
       {

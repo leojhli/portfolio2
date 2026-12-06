@@ -121,7 +121,7 @@ export default function CinematicPortfolio() {
   const chapter = chapters[Math.min(story.segment, LAST)]
 
   useEffect(() => {
-    document.title = `${c.profile.displayName} — ${c.profile.chineseName}`
+    document.title = `${c.profile.displayName} — The film`
     // The cloister is a fixed art direction, including for returning ASCII visitors.
     if (mode !== "dynamic") setMode("dynamic")
   }, [mode, setMode])
@@ -437,8 +437,8 @@ export default function CinematicPortfolio() {
             </a>
           ))}
         </nav>
-        <a className="cine-mode-link" href="/quickview">
-          Quickview
+        <a className="cine-mode-link" href="/">
+          Exit film
         </a>
         <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">
           {commandShortcut()}

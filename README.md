@@ -17,7 +17,7 @@ Dependencies are already installed in this checkout, so you can run `npm run dev
 
 Run `npm test` for the asset, animation and navigation checks (Node 22.22.2+, 24.15+, or 26+).
 
-The homepage follows a hooded runner through the hand-drawn cloister of Santes Creus. The camera pauses at Experience, Projects, About and Contact. Continue plays the next shot. The final pullback opens an aerial view with drag, pinch, scroll and keyboard controls. Visitors can select a chapter at any time. Reduced motion opens the reading view immediately, with an option to play the film.
+The homepage is Quickview, with everything on one page. The film at /film follows a hooded runner through the hand-drawn cloister of Santes Creus. The camera pauses at Experience, Projects, About and Contact. Continue plays the next shot. The final pullback opens an aerial view with drag, pinch, scroll and keyboard controls. Visitors can select a chapter at any time. Reduced motion opens the reading view immediately, with an option to play the film.
 
 ## Editing
 

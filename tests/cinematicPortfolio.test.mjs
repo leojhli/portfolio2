@@ -41,9 +41,10 @@ after(async () => server?.close())
 // The scene is controlled explicitly: these tests cover DOM navigation and media,
 
 // not WebGL appearance, choreography or frame rate.
-async function mount({ hash = "", reduced = false } = {}) {
+// The film lives at /film; Quickview is the home page.
+async function mount({ path = "/film", hash = "", reduced = false } = {}) {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', {
-    url: `http://localhost/${hash}`,
+    url: `http://localhost${path}${hash}`,
     pretendToBeVisual: true,
   })
   const w = dom.window
@@ -416,31 +417,31 @@ test("experience is one line per role with a logo, and Quickview lists everythin
       assert.equal(li.querySelectorAll("p").length, 2, "dates and one summary line only")
     }
     const link = f.w.document.querySelector(".cine-mode-link")
-    assert.equal(link.getAttribute("href"), "/quickview")
-    assert.equal(link.textContent.trim(), "Quickview")
+    assert.equal(link.getAttribute("href"), "/")
+    assert.equal(link.textContent.trim(), "Exit film")
     // Switching modes covers the page with the curtain, then swaps in place.
     await f.click(link)
     assert.equal(f.w.document.querySelector(".mode-curtain").dataset.state, "in")
     assert.ok(f.w.document.querySelector(".cine-portfolio"), "the film stays until it is covered")
     for (let i = 0; i < 300 && f.w.document.querySelector(".mode-curtain").dataset.state !== "idle"; i++)
       await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
-    assert.equal(f.w.location.pathname, "/quickview")
+    assert.equal(f.w.location.pathname, "/")
     assert.ok(f.w.document.querySelector(".rs-page"))
     assert.equal(f.w.document.querySelector(".cine-portfolio"), null)
-    await f.click('.rs-top nav a[href="/"]')
+    await f.click('.rs-top nav a[href="/film"]')
     for (let i = 0; i < 300 && !f.w.document.querySelector(".cine-portfolio"); i++)
       await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
-    assert.equal(f.w.location.pathname, "/")
+    assert.equal(f.w.location.pathname, "/film")
     assert.ok(f.w.document.querySelector(".cine-portfolio"))
     for (let i = 0; i < 300 && f.w.document.querySelector(".mode-curtain").dataset.state !== "idle"; i++)
       await act(async () => new Promise((resolve) => setTimeout(resolve, 10)))
   } finally {
     await f.cleanup()
   }
-  const r = await mount({ hash: "quickview" })
+  const r = await mount({ path: "/" })
   try {
     const page = r.w.document.querySelector(".rs-page")
-    assert.ok(page)
+    assert.ok(page, "Quickview is the home page")
     assert.equal(r.w.document.querySelector(".cine-portfolio"), null)
     assert.equal(r.w.document.querySelector("[data-controlled-scene]"), null, "no 3D scene in Quickview")
     for (const text of [/Fast Multipole Attention/, /372 recordings/, /50 Unity tutorials/, /312 ms to 115 ms/, /Groq Whisper/, /Computer Engineering/, /PyTorch/])
@@ -493,9 +494,17 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     await act(async () => mirror.querySelector(".mirror-close").click())
     assert.equal(r.w.document.querySelector(".mirror"), null)
     assert.equal(page.querySelectorAll(".rs-links a svg.contact-icon").length, 5, "every contact link has its logo")
-    assert.ok(page.querySelector('a[href="/"]'))
+    assert.ok(page.querySelector('a.rs-film[href="/film"]'), "the film is offered under the introduction")
   } finally {
     await r.cleanup()
+  }
+  // The old Quickview address still opens it, under the home page's address.
+  const old = await mount({ path: "/quickview" })
+  try {
+    assert.ok(old.w.document.querySelector(".rs-page"))
+    assert.equal(old.w.location.pathname, "/")
+  } finally {
+    await old.cleanup()
   }
 })
 

@@ -17,11 +17,18 @@ const loaders = {
 const views = { film: lazy(loaders.film), quick: lazy(loaders.quick) }
 // The camera mirror loads only when someone opens it.
 const AsciiMirror = lazy(() => import('./components/AsciiMirror'))
-const paths: Record<Mode, string> = { film: '/', quick: '/quickview' }
-const modeOf = (pathname: string): Mode =>
-  /^\/(quickview|resume)\/?$/.test(pathname) ? 'quick' : 'film'
+// Quickview is the site; the film is an extra at /film. The old Quickview
+// addresses still open it.
+const paths: Record<Mode, string> = { film: '/film', quick: '/' }
+const FILM_PATH = /^\/film\/?$/
+const QUICK_PATH = /^\/(quickview|resume)?\/?$/
+const modeOf = (pathname: string): Mode => (FILM_PATH.test(pathname) ? 'film' : 'quick')
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
-type ViewTransitionStart = (update: () => void) => { finished: Promise<void>; ready?: Promise<void> }
+type ViewTransitionStart = (update: () => void) => {
+  finished: Promise<void>
+  ready?: Promise<void>
+  skipTransition?: () => void
+}
 // Browsers with view transitions morph the 李 mark between the two headers
 // and reveal the new mode in a widening circle from the click. Others, and
 // visitors who prefer reduced motion, get the curtain.
@@ -35,7 +42,7 @@ const viewTransition = (): ViewTransitionStart | undefined => {
 
 export default function App() {
   const [mode, setMode] = useState<Mode>(() =>
-    typeof window === 'undefined' ? 'film' : modeOf(window.location.pathname),
+    typeof window === 'undefined' ? 'quick' : modeOf(window.location.pathname),
   )
   // The curtain rises from below, holds while the other mode loads, then
   // leaves through the top.
@@ -70,8 +77,10 @@ export default function App() {
         // An aborted transition (a hidden tab, say) still swaps the mode.
         transition.ready?.catch(() => {})
         transition.finished.catch(() => {})
-        // A background tab can hold the animation; never leave navigation locked.
-        await Promise.race([transition.finished, wait(1400)])
+        // A background tab can hold the animation; never leave navigation
+        // locked. A transition still running holds every click, so end it.
+        const done = await Promise.race([transition.finished.then(() => true, () => true), wait(1400).then(() => false)])
+        if (!done) transition.skipTransition?.()
       } catch {
         // A skipped transition still swapped the mode.
       }
@@ -100,6 +109,9 @@ export default function App() {
   }, [go])
 
   useEffect(() => {
+    // The old Quickview addresses settle on the home page's own address.
+    const { pathname, search, hash } = window.location
+    if (pathname !== '/' && QUICK_PATH.test(pathname)) window.history.replaceState(null, '', `/${search}${hash}`)
     const click = (event: MouseEvent) => {
       if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
         return
@@ -107,8 +119,13 @@ export default function App() {
       if (!link || link.target === '_blank' || link.hasAttribute('download')) return
       const url = new URL(link.href, window.location.href)
       if (url.origin !== window.location.origin || url.hash) return
-      if (url.pathname !== '/' && modeOf(url.pathname) !== 'quick') return
+      if (!FILM_PATH.test(url.pathname) && !QUICK_PATH.test(url.pathname)) return
       event.preventDefault()
+      // The home link on the home page goes back to the top.
+      if (modeOf(url.pathname) === current.current) {
+        window.scrollTo?.({ top: 0, behavior: 'smooth' })
+        return
+      }
       origin.current = { x: event.clientX, y: event.clientY }
       void go(modeOf(url.pathname), true)
     }
