@@ -1,7 +1,31 @@
 {
   "redirects": [
-    { "source": "/quickview", "destination": "/", "permanent": true },
-    { "source": "/resume", "destination": "/", "permanent": true }
+    {
+      "source": "/quickview",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/resume",
+      "destination": "/",
+      "permanent": true
+    }
   ],
-  "rewrites": [{ "source": "/film", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/film",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/Leo_Li_Resume.pdf",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ]
 }

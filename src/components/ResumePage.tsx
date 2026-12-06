@@ -91,7 +91,7 @@ export default function ResumePage() {
         </a>
         <nav aria-label="Modes">
           <a href="/film">Film</a>
-          <a href="/Leo_Li_Resume.pdf" target="_blank" rel="noreferrer">
+          <a href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} target="_blank" rel="noreferrer">
             PDF ↗
           </a>
           <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">

@@ -190,7 +190,7 @@ test("late scene readiness preserves direct chapter navigation and keeps portfol
     assert.equal(f.phase(), "reading")
     assert.equal(f.w.document.activeElement.id, "cine-contact-heading")
     assert.match(f.w.document.querySelector(".cine-continue").textContent, /to explore/)
-    assert.doesNotMatch(f.w.document.querySelector(".cine-reading").textContent, /Swim/)
+    assert.equal(f.w.document.querySelector(".cine-reading #beyond"), null, "no swimming story chapter")
     await f.click("#cine-contact-heading")
     assert.equal(f.phase(), "reading", "clicking the text does not advance the film")
     await f.click("[data-controlled-scene]")
@@ -330,7 +330,7 @@ test("the removed About chapter is gone, and failed graphics keep all content na
       ),
       [
         "mailto:l734li@uwaterloo.ca",
-        "/Leo_Li_Resume.pdf",
+        "/Leo_Li_Resume.pdf?v=2026-12-06",
         "https://www.linkedin.com/in/leojhli/",
         "https://github.com/leojhli",
         "https://x.com/leojhli",
@@ -408,6 +408,7 @@ test("experience is one line per role with a logo, and Quickview lists everythin
       roles.map((li) => li.querySelector("h3").textContent.replace(/\s+/g, " ").trim()),
       [
         "Undergraduate Researcher @ University of Waterloo",
+        "Software Engineer @ WATcloud (WATonomous)",
         "Software Engineer @ UW Reality Labs",
       ],
     )
@@ -443,14 +444,14 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     assert.ok(page, "Quickview is the home page")
     assert.equal(r.w.document.querySelector(".cine-portfolio"), null)
     assert.equal(r.w.document.querySelector("[data-controlled-scene]"), null, "no 3D scene in Quickview")
-    for (const text of [/Fast Multipole Attention/, /372 recordings/, /312 ms to 115 ms/, /Groq Whisper/, /Computer Engineering/, /PyTorch/])
+    for (const text of [/Fast Multipole Attention/, /372 gesture recordings/, /Slurm/, /312 ms to 115 ms/, /Groq Whisper/, /Computer Engineering/, /PyTorch/])
       assert.match(page.textContent, text)
     // Key numbers are highlighted with their meaning, not just the digits.
     const marks = [...page.querySelectorAll("mark.rs-hl")].map((m) => m.textContent)
-    for (const expected of ["372 recordings", "22 JSON files", "5 dataset validation checks", "(2.70×)", "500 columns", "30 FPS"])
+    for (const expected of ["372 gesture recordings", "22 JSON files", "7 shared Slurm compute and login nodes", "95%", "(2.70×)", "500 columns", "30 FPS"])
       assert.ok(marks.includes(expected), `highlights "${expected}" (got ${marks.join(", ")})`)
     assert.ok(!marks.some((m) => /^9×?$/.test(m)), "9×9 is part of a name, not a metric")
-    assert.ok([...page.querySelectorAll(".rs-term")].some((t) => t.textContent === "SLAM system"))
+    assert.ok([...page.querySelectorAll(".rs-term")].some((t) => t.textContent === "Basalt VI-SLAM"))
     // Hovering a link shows a preview of where it goes; leaving hides it.
     const hover = async (node, type) =>
       act(async () => node.dispatchEvent(new r.w.MouseEvent(type, { bubbles: type !== "mouseenter" && type !== "mouseleave", clientX: 300 })))
@@ -470,7 +471,7 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     await hover(betago, "mouseover")
     assert.equal(page.querySelector('.pv-card[data-kind="video"] video').getAttribute("src"), "/projects/betago.mp4")
     await hover(betago, "mouseout")
-    assert.ok(page.querySelector('a[href="/Leo_Li_Resume.pdf"]'))
+    assert.ok(page.querySelector('a[href="/Leo_Li_Resume.pdf?v=2026-12-06"]'))
     // Ctrl+K opens the command menu; Escape closes it.
     const key = (init) => act(async () => r.w.dispatchEvent(new r.w.KeyboardEvent("keydown", { bubbles: true, ...init })))
     await key({ key: "k", ctrlKey: true })
