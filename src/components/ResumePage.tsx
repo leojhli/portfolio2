@@ -3,6 +3,7 @@ import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/comm
 import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
+import FilmReel from "./FilmReel"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
@@ -115,11 +116,7 @@ export default function ResumePage() {
           />
           , and I like building things people can see and touch.
         </p>
-        <a className="rs-film" href="/film">
-          <span className="rs-film-play" aria-hidden="true">▶</span>
-          Watch the film
-          <span className="rs-muted">a short run through a hand-drawn cloister</span>
-        </a>
+        <FilmReel />
 
         <section aria-labelledby="rs-now">
           <h2 id="rs-now">
