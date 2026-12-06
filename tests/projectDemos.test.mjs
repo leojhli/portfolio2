@@ -10,14 +10,16 @@ before(async () => {
 })
 after(async () => server?.close())
 
-test("every project has a demo clip and poster that exist and stay light", () => {
+test("every project has a light and a dark loop with posters, and they stay small", () => {
   for (const item of content.getContent().projects) {
     const clip = item.demoClip
     assert.ok(clip, `${item.id} has no demo clip`)
-    assert.ok(clip.label && clip.caption, `${item.id} needs a label and caption`)
-    const video = statSync(`public${clip.src}`)
-    const poster = statSync(`public${clip.poster}`)
-    assert.ok(video.size < 600_000, `${clip.src} is ${video.size} bytes`)
-    assert.ok(poster.size < 80_000, `${clip.poster} is ${poster.size} bytes`)
+    assert.ok(clip.label, `${item.id} needs a label for screen readers`)
+    for (const theme of ["light", "dark"]) {
+      const video = statSync(`public${clip.base}-${theme}.mp4`)
+      const poster = statSync(`public${clip.base}-${theme}.webp`)
+      assert.ok(video.size < 250_000, `${clip.base}-${theme}.mp4 is ${video.size} bytes`)
+      assert.ok(poster.size < 40_000, `${clip.base}-${theme}.webp is ${poster.size} bytes`)
+    }
   }
 })
