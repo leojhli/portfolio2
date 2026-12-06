@@ -116,6 +116,10 @@ export default function ProjectRing({ projects }: { projects: Project[] }) {
       raf = visible ? requestAnimationFrame(frame) : 0
     }
 
+    paint()
+    // Without animation frames (a test page, say) the ring stands still.
+    if (typeof requestAnimationFrame !== "function") return
+
     // Stop drawing while the ring is off screen.
     const watch =
       typeof IntersectionObserver === "function"
@@ -128,7 +132,6 @@ export default function ProjectRing({ projects }: { projects: Project[] }) {
           })
         : null
     watch?.observe(element)
-    paint()
     raf = requestAnimationFrame(frame)
     return () => {
       cancelAnimationFrame(raf)
