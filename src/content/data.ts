@@ -148,6 +148,27 @@ const content = {
       ],
     },
   ] as Experience[],
+  /** Work outside tech, kept folded away under Experience in Quickview. */
+  nonTechnical: [
+    {
+      id: "mac-coach",
+      role: "Competitive Swim Coach",
+      organization: "Markham Aquatic Club",
+      logo: "/logos/markham-aquatic.webp",
+      accent: "#f2b705",
+      url: "https://www.gomotionapp.com/team/canmac/page/home",
+      preview: { kind: "logo", src: "/logos/markham-aquatic-lg.webp", caption: "Markham Aquatic Club" },
+    },
+    {
+      id: "olympian-instructor",
+      role: "Swim Instructor",
+      organization: "Olympian School of Swimming",
+      logo: "/logos/olympian-swimming.webp",
+      accent: "#1e88e5",
+      url: "https://www.olympianswimming.com/",
+      preview: { kind: "logo", src: "/logos/olympian-swimming-lg.webp", caption: "olympianswimming.com" },
+    },
+  ] as Pick<Experience, "id" | "role" | "organization" | "logo" | "accent" | "url" | "preview">[],
   education: {
     school: "University of Waterloo",
     logo: "/logos/uwaterloo.webp",
