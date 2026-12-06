@@ -32,6 +32,15 @@ export type Experience = {
 }
 /** 3D landmark that stands for a project on the Projects planet. */
 export type Landmark = "lighthouse" | "observatory" | "rocket" | "windmill" | "antenna"
+/** A short silent demo loop for Quickview (rendered from demos/ with Remotion). */
+export type DemoClip = {
+  src: string
+  poster: string
+  /** What the clip shows, for screen readers. */
+  label: string
+  /** A few words under the clip. */
+  caption: string
+}
 export type Project = {
   id: string
   landmark?: Landmark
@@ -52,6 +61,7 @@ export type Project = {
   mediaLabel?: string
   repoUrl?: string
   liveUrl?: string
+  demoClip?: DemoClip
 }
 export type Book = {
   id: string
@@ -199,6 +209,12 @@ const content = {
   projects: [
     {
       id: "betago",
+      demoClip: {
+        src: "/projects/demos/betago.mp4",
+        poster: "/projects/demos/betago.webp",
+        label: "BetaGo's board playing a full game while the search runs 64 simulations a move, and the search time dropping from 312 to 115 ms.",
+        caption: "The board timelapse + search speed-up",
+      },
       landmark: "lighthouse",
       title: "BetaGo",
       accent: "#45ac7b",
@@ -219,6 +235,12 @@ const content = {
     },
     {
       id: "video-to-ascii",
+      demoClip: {
+        src: "/projects/demos/video-to-ascii.mp4",
+        poster: "/projects/demos/video-to-ascii.webp",
+        label: "A clip with a divider sweeping across it: real video on one side, its live ASCII rendering on the other.",
+        caption: "Video on the left, ASCII on the right",
+      },
       landmark: "observatory",
       title: "Video to ASCII",
       accent: "#00aab8",
@@ -237,6 +259,15 @@ const content = {
     },
     {
       id: "did-you-even-listen",
+      demoClip: {
+        src: "/projects/demos/did-you-even-listen.mp4",
+        poster: "/projects/demos/did-you-even-listen.webp",
+        label: "Recording a lecture while typing notes, then Get Feedback marking a wrong formula and asking a question about it.",
+        caption: "Write your own notes, then get feedback",
+      },
+      video: "/projects/demos/did-you-even-listen.mp4",
+      poster: "/projects/demos/did-you-even-listen.webp",
+      mediaLabel: "Recording a lecture while typing notes, then Get Feedback marking a wrong formula and asking a question about it.",
       landmark: "rocket",
       title: "Did You Even Listen",
       accent: "#ce7499",
@@ -252,6 +283,15 @@ const content = {
     },
     {
       id: "scriba",
+      demoClip: {
+        src: "/projects/demos/scriba.mp4",
+        poster: "/projects/demos/scriba.webp",
+        label: "A paused video, Scriba's paper scroll unrolling with a translation of the line just said, and shadowing the line.",
+        caption: "Pause and the scroll unrolls",
+      },
+      video: "/projects/demos/scriba.mp4",
+      poster: "/projects/demos/scriba.webp",
+      mediaLabel: "A paused video, Scriba's paper scroll unrolling with a translation of the line just said, and shadowing the line.",
       landmark: "windmill",
       title: "Scriba",
       accent: "#d07e4e",
@@ -267,6 +307,15 @@ const content = {
     },
     {
       id: "roboflow-frame-timing",
+      demoClip: {
+        src: "/projects/demos/roboflow-frame-timing.mp4",
+        poster: "/projects/demos/roboflow-frame-timing.webp",
+        label: "Frames from a bursty camera marked processed or dropped, with 29% inferred in auto mode and 79% with WAIT filling.",
+        caption: "Real run data: 29% → 79% of frames",
+      },
+      video: "/projects/demos/roboflow-frame-timing.mp4",
+      poster: "/projects/demos/roboflow-frame-timing.webp",
+      mediaLabel: "Frames from a bursty camera marked processed or dropped, with 29% inferred in auto mode and 79% with WAIT filling.",
       landmark: "antenna",
       title: "Uneven Cameras vs. Roboflow Inference",
       accent: "#7991df",

@@ -10,6 +10,7 @@ import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
+import ProjectDemo from "./ProjectDemo"
 import ClickSounds from "./ClickSounds"
 import Cursor from "./Cursor"
 import "../resume.css"
@@ -219,6 +220,7 @@ export default function ResumePage() {
                     Try it live on your camera →
                   </button>
                 )}
+                {item.demoClip && <ProjectDemo id={item.id} clip={item.demoClip} />}
               </li>
             ))}
           </ol>
