@@ -1,6 +1,6 @@
 import { Decrypt, Proximity } from "./TextFx"
 import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/commands"
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import FilmReel from "./FilmReel"
@@ -43,6 +43,22 @@ function Org({ item }: { item: Pick<Experience, "organization" | "logo" | "url" 
     <span className="rs-org" style={tint(item.accent)}>
       {body}
     </span>
+  )
+}
+
+/**
+ * A section heading in two voices: the short mono label the side index
+ * names, then a line in the page's sans with its accent words in a serif
+ * italic (wrap them in <em>).
+ */
+function Heading({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <h2 id={id} data-label={label}>
+      <span className="rs-kicker">
+        <Decrypt text={label} />
+      </span>
+      <span className="rs-say">{children}</span>
+    </h2>
   )
 }
 
@@ -119,9 +135,9 @@ export default function ResumePage() {
         <FilmReel />
 
         <section aria-labelledby="rs-now">
-          <h2 id="rs-now">
-            <Decrypt text="Currently" />
-          </h2>
+          <Heading id="rs-now" label="Currently">
+            What I&rsquo;m <em>working on</em>
+          </Heading>
           <ul className="rs-dash">
             {current.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -135,9 +151,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-experience">
-          <h2 id="rs-experience">
-            <Decrypt text="Experience" />
-          </h2>
+          <Heading id="rs-experience" label="Experience">
+            Places I&rsquo;ve <em>learned from</em>
+          </Heading>
           <ol className="rs-entries">
             {c.experience.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -160,9 +176,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-projects">
-          <h2 id="rs-projects">
-            <Decrypt text="Projects" />
-          </h2>
+          <Heading id="rs-projects" label="Projects">
+            Built <em>by hand</em>
+          </Heading>
           <ol className="rs-entries">
             {c.projects.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -196,9 +212,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-education">
-          <h2 id="rs-education">
-            <Decrypt text="Education" />
-          </h2>
+          <Heading id="rs-education" label="Education">
+            Where I&rsquo;m <em>studying</em>
+          </Heading>
           <div className="rs-entry-head">
             <h3>
               <Org
@@ -219,9 +235,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-skills">
-          <h2 id="rs-skills">
-            <Decrypt text="Skills" />
-          </h2>
+          <Heading id="rs-skills" label="Skills">
+            Tools I <em>reach for</em>
+          </Heading>
           <dl className="rs-skills">
             {c.skills.map((group) => (
               <div key={group.label} style={tint(SKILL_COLOURS[group.label])}>
@@ -239,9 +255,9 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-contact">
-          <h2 id="rs-contact">
-            <Decrypt text="Contact" />
-          </h2>
+          <Heading id="rs-contact" label="Contact">
+            Come say <em>hello</em>
+          </Heading>
           <p className="rs-links">
             {contacts.map((item) => (
               <a

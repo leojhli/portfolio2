@@ -39,7 +39,7 @@ export default function QuickviewScroll() {
     setSections(
       heads.map((h) => ({
         id: h.id,
-        label: h.querySelector(".sr-only")?.textContent || h.textContent || "",
+        label: h.dataset.label || h.querySelector(".sr-only")?.textContent || h.textContent || "",
         colour: getComputedStyle(h).getPropertyValue("--h2").trim() || "currentColor",
       })),
     )

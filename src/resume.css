@@ -96,7 +96,17 @@
 }
 
 .rs-main section { margin-top: 40px; }
-.rs-main h2 { margin-bottom: 14px; font: 500 11px/1.2 "Geist Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--rs-muted); }
+/* Section headings: a small mono label over a sans line whose accent words
+   are set in a serif italic, tinted with the section's colour. */
+.rs-main h2 { margin-bottom: 18px; letter-spacing: .14em; color: var(--rs-fg); }
+.rs-kicker { display: flex; align-items: center; gap: 10px; font: 500 11px/1.2 "Geist Mono", monospace; letter-spacing: inherit; text-transform: uppercase; }
+.rs-say { display: block; margin-top: 10px; font: 500 26px/1.15 "Hanken Grotesk", "Noto Sans SC", sans-serif; letter-spacing: -.025em; text-wrap: balance; }
+.rs-say em {
+  font-family: "Instrument Serif", "Iowan Old Style", Georgia, serif; font-style: italic; font-weight: 400;
+  font-size: 1.16em; letter-spacing: -.01em; padding-right: .05em;
+  color: color-mix(in srgb, var(--h2, var(--rs-fg)) 72%, var(--rs-fg));
+}
+@media (max-width: 560px) { .rs-say { font-size: 22px; } }
 .rs-muted { color: var(--rs-muted); }
 
 .rs-org { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; border-radius: 4px; background: var(--rs-chip); text-decoration: none; white-space: nowrap; }
@@ -170,8 +180,7 @@ a.rs-org:hover { box-shadow: inset 0 -2px 0 var(--accent, var(--rs-fg)), inset 0
 
 .rs-name { background: linear-gradient(transparent 70%, color-mix(in srgb, #d9a400 40%, transparent) 70%, color-mix(in srgb, #d9a400 40%, transparent) 94%, transparent 94%); padding: 0 .06em; }
 
-.rs-main h2 { display: flex; align-items: center; gap: 10px; color: var(--rs-fg); }
-.rs-main h2::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--h2, #d9a400); }
+.rs-kicker::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--h2, #d9a400); }
 #rs-now { --h2: #1f9d6b; }
 #rs-experience { --h2: #7c5cff; }
 #rs-projects { --h2: #0aa3b8; }
@@ -198,7 +207,7 @@ a.rs-org:hover { box-shadow: inset 0 -2px 0 var(--accent, var(--rs-fg)), inset 0
 .rs-top nav a[aria-current] { text-decoration-color: #d9a400; text-decoration-thickness: 2px; }
 .rs-foot a:hover { color: #d9a400; }
 @media (max-width: 560px) { .rs-entries > li::before { left: -10px; } }
-@media print { .rs-entries > li::before, .rs-main h2::before { display: none; } }
+@media print { .rs-entries > li::before, .rs-kicker::before { display: none; } }
 
 /* Contact links with their logos, in each brand's colour. */
 .rs-links { gap: 10px 12px; }
