@@ -102,7 +102,7 @@ const content = {
   },
   contacts: [
     { id: "email", label: "Email", href: "mailto:l734li@uwaterloo.ca" },
-    { id: "resume", label: "Résumé", href: "/Leo_Li_Resume.pdf" },
+    { id: "resume", label: "Résumé", href: "/Leo_Li_Resume.pdf?v=2026-12-06" },
     { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/leojhli/" },
     { id: "github", label: "GitHub", href: "https://github.com/leojhli" },
     { id: "x", label: "X", href: "https://x.com/leojhli" },
