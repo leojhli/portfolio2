@@ -1,10 +1,12 @@
 import { Decrypt } from "./TextFx"
-import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/commands"
+import { openAsciiMirror } from "../state/commands"
 import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameScramble from "./NameScramble"
 import FilmReel from "./FilmReel"
+import ResumeLink from "./ResumeLink"
+import ShortcutKeys from "./ShortcutKeys"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
@@ -90,13 +92,9 @@ export default function ResumePage() {
           <Logo />
         </a>
         <nav aria-label="Modes">
-          <a href="/film">Film</a>
-          <a href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} target="_blank" rel="noreferrer">
-            PDF ↗
-          </a>
-          <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">
-            {commandShortcut()}
-          </button>
+          <FilmReel />
+          <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
+          <ShortcutKeys />
           <ClickSounds />
         </nav>
       </header>
@@ -120,7 +118,6 @@ export default function ResumePage() {
           />
           , and I like building things people can see and touch.
         </p>
-        <FilmReel />
 
         <section aria-labelledby="rs-now">
           <h2 id="rs-now">

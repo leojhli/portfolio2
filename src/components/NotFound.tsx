@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { getContent } from "../content/data"
 import { monogramParts, monogramViewBox } from "../content/monogram"
+import ShortcutKeys from "./ShortcutKeys"
 import { commandShortcut, openCommandMenu } from "../state/commands"
 import Logo from "./Logo"
 import "../resume.css"
@@ -337,9 +338,7 @@ export default function NotFound() {
         <nav aria-label="Modes">
           <a href="/">Home</a>
           <a href="/film">Film</a>
-          <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">
-            {commandShortcut()}
-          </button>
+          <ShortcutKeys />
         </nav>
       </header>
 
