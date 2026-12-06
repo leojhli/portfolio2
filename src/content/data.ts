@@ -220,6 +220,51 @@ const content = {
       ],
       repoUrl: "https://github.com/Estarguan/DidYouEvenListen",
     },
+    {
+      id: "scriba",
+      landmark: "windmill",
+      title: "Scriba",
+      accent: "#e8792b",
+      summary:
+        "A Chrome extension and Wasp app that turn any YouTube video in the language you're learning into study material. Pause and a hand-sketched scroll slides in with a Claude translation, grammar and slang notes, an isolated dialogue clip and a voiced summary. Every paused line becomes a flashcard with shadowing practice.",
+      technologies: ["TypeScript", "Chrome Extension", "Wasp", "Claude", "ElevenLabs", "three.js"],
+      points: [
+        "Built a Chrome extension that overlays YouTube: on pause, a shadow-DOM scroll sidebar explains the last few lines with Claude (structured JSON) and reads the summary aloud with ElevenLabs TTS.",
+        "Built a Wasp + Prisma backend that downloads the video with yt-dlp, transcribes it with ElevenLabs Scribe (auto-detected language, word timestamps) and separates dialogue with Voice Isolator.",
+        "Cut time from opening a video to ready from about 65 s to about 14 s by copying the AAC track instead of re-encoding; scored shadowing attempts with word-level LCS and DTW-aligned pitch contours.",
+      ],
+      repoUrl: "https://github.com/leojhli/Scriba",
+    },
+    {
+      id: "roboflow-frame-timing",
+      landmark: "antenna",
+      title: "Uneven Cameras vs. Roboflow Inference",
+      accent: "#6d5dfc",
+      summary:
+        "A benchmark of what Roboflow Inference's live pipeline does when a camera delivers frames in bursts, after stalls or with jitter. A fake live camera tags every frame with a pixel barcode, so 52 configurations × 300 frames show exactly which frames were inferred, dropped or delayed. It found that the 1.8 processing modes are held back by the default buffer strategy.",
+      technologies: ["Python", "Roboflow Inference", "YOLOv8", "OpenCV", "Matplotlib"],
+      points: [
+        "Built a fake live camera that sends frames on deliberately uneven schedules (≤ 0.16 ms mean timing error) and stamps each frame's index as a 32-bit barcode that survives JPEG compression.",
+        "Logged the fate of every frame across 52 pipeline configurations × 300 frames plus real YOLOv8n runs, with automatic physical sanity checks on all 56 runs.",
+        "Showed that adding WAIT buffer filling raises auto mode from 29% to 79% of frames on a bursty camera, and that every_frame drops 17–70% of live frames without it; reproduced on inference 1.8.5 and 1.8.6 with a standalone script.",
+      ],
+      repoUrl: "https://github.com/leojhli/roboflow-frame-timing",
+    },
+    {
+      id: "codeproof",
+      landmark: "lighthouse",
+      title: "CodeProof",
+      accent: "#2f8fdb",
+      summary:
+        "A Hack the North project that helps you understand the code you build with AI. A VS Code extension captures your saved changes, a local model asks you to explain them and grades your answer, and AI coding help unlocks only after you pass. Everything runs locally with Ollama, with no paid API.",
+      technologies: ["Python", "FastAPI", "React", "VS Code API", "Ollama", "SQLite"],
+      points: [
+        "Built a VS Code extension that captures saved Git changes within an approved folder scope, previews them for approval and stores the local access token securely.",
+        "Built a FastAPI backend and React dashboard that generate and grade questions about each change with a local qwen2.5-coder model through Ollama, and gate Managed Ask AI behind a passing answer.",
+        "Added SQLite learning history, 30-day retention of source excerpts, opt-in telemetry that excludes code and prompts, and pytest plus end-to-end tests.",
+      ],
+      repoUrl: "https://github.com/leojhli/HackTheNorth",
+    },
   ] as Project[],
   beyond: {
     intro:
