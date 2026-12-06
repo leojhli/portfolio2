@@ -4,28 +4,29 @@ import { CountUp } from "./TextFx"
 // Numbers worth a reader's eye: counts, speedups, sizes and rates, with the
 // noun that gives them meaning ("372 recordings", "2.70×", "30 FPS").
 export const NOUNS =
-  "recordings|JSON files|dataset validation checks|columns|passing unit tests|unit tests|Unity tutorials|subscribers|views"
+  "gesture recordings|recordings|JSON files|dataset validation checks|shared Slurm compute and login nodes|columns|glyphs|passing unit tests|Vitest unit tests|unit tests|tests|Unity tutorials|subscribers|views"
 export const METRIC = new RegExp(String.raw`\(?\b\d[\d,.]*(?:k|×|%)?(?:\s?(?:ms|s|FPS|px)\b|\s(?:${NOUNS})\b)?\)?`, "g")
 
 // Named techniques and systems get an underline in the entry's colour.
 const TERMS = [
   "Fast Multipole Attention",
   "FlashAttention",
-  "online softmax",
-  "SLAM system",
+  "job_container/tmpfs",
+  "Ansible",
+  "XFS project quotas",
+  "Basalt VI-SLAM",
   "Qualcomm RB5",
   "Python validation tool",
-  "sliding-window segmentation",
-  "MCTS",
+  "PUCT",
   "policy/value CNN",
-  "self-play pipeline",
-  "WebGL2 pipeline",
-  "video-to-ASCII component",
-  "browser-local video export",
+  "self-play loop",
+  "luminance descriptor",
+  "MediaRecorder",
   "Obsidian plugin",
   "Groq Whisper",
   "Socratic feedback",
   "Llama 3.3",
+  "YIN pitch tracking",
   "game development YouTube channel",
 ]
 const TERM = new RegExp(TERMS.map((t) => t.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|"), "g")
