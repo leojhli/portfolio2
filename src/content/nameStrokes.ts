@@ -18,20 +18,3 @@ export const englishStrokes = [
   "M375 122 C450 105 485 25 443 30 C410 33 407 137 367 177 C340 202 320 170 357 163 C396 153 426 185 464 169 C480 159 490 135 494 127 L480 161 Q472 184 499 174 L526 151",
   "M502 102 L503 99",
 ]
-
-/**
- * "Leo Li" as a geometric monoline, in the order a laser would cut it:
- * L, e (bar then bowl), o, L, the stem of the i, then its dot.
- * Cap height 100 and x-height 70 on a baseline at y = 110.
- */
-export const engravedLatin = {
-  viewBox: "-8 0 396 122",
-  words: [
-    [
-      "M10 10 V110 H62",
-      "M80 75 H150 A35 35 0 1 0 139.7 99.7",
-      "M235 75 A35 35 0 1 0 165 75 A35 35 0 1 0 235 75",
-    ],
-    ["M298 10 V110 H350", "M374 40 V110", "M374 17 V18"],
-  ],
-}
