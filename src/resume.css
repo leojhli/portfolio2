@@ -56,7 +56,6 @@
 
 .rs-main { padding: 56px 0 24px; }
 .rs-main h1 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
-.rs-main h1 span[lang] { margin-left: 8px; color: var(--rs-muted); font-weight: 400; font-size: 22px; letter-spacing: .1em; }
 .rs-lead { margin-top: 12px !important; font-size: 16px; }
 /* The film, offered under the introduction: a strip of celluloid holding real
    frames from it (see FilmReel.tsx). Eight frames of 42 px height make one
@@ -168,7 +167,26 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
 .rs-org { background: color-mix(in srgb, var(--accent, var(--rs-fg)) var(--chip-alpha), var(--rs-chip)); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent, var(--rs-fg)) 70%, transparent); }
 a.rs-org:hover { box-shadow: inset 0 -2px 0 var(--accent, var(--rs-fg)), inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--rs-fg)) 45%, transparent); }
 
-.rs-name { background: linear-gradient(transparent 70%, color-mix(in srgb, #d9a400 40%, transparent) 70%, color-mix(in srgb, #d9a400 40%, transparent) 94%, transparent 94%); padding: 0 .06em; }
+/* The name is handwritten: a pen signs "Leo Li", a brush writes 李嘉和. */
+.rs-signature-button { display: block; padding: 0; border: 0; background: none; color: var(--rs-fg); text-align: left; cursor: pointer; touch-action: manipulation; }
+.rs-signature-art { display: flex; align-items: flex-end; height: 96px; }
+.rs-signature-pen { height: 100%; width: auto; overflow: visible; }
+.rs-signature-brush { display: flex; align-items: flex-end; gap: 2px; height: 84px; margin-bottom: 4px; }
+.rs-signature-brush > svg:not(.rs-signature-defs) { height: 100%; width: auto; aspect-ratio: 1; overflow: visible; }
+.rs-signature-defs { position: absolute; }
+.rs-signature [data-ink] { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.rs-signature-pen [data-ink] { stroke-width: 4.2; }
+.rs-signature-brush [data-ink] { stroke-width: 200; transition: stroke .5s ease; }
+/* Fresh ink is a touch lighter and dries to full black. */
+.rs-signature-brush [data-ink][data-wet] { stroke: color-mix(in srgb, currentColor 72%, var(--rs-bg)); transition: none; }
+.rs-signature [data-nib] { fill: #d9a400; opacity: 0; transition: opacity .2s; }
+.rs-signature-hint { display: block; margin-top: 6px; font: 500 11px/1.2 "Geist Mono", monospace; letter-spacing: .08em; color: var(--rs-muted); opacity: 0; transition: opacity .4s; }
+.rs-signature-button[data-done="true"] .rs-signature-hint { opacity: .8; }
+.rs-signature-button:is(:hover, :focus-visible) .rs-signature-hint { opacity: 1; color: var(--rs-fg); }
+@media (max-width: 520px) {
+  .rs-signature-art { height: 80px; }
+  .rs-signature-brush { height: 70px; }
+}
 
 .rs-main h2 { display: flex; align-items: center; gap: 10px; color: var(--rs-fg); }
 .rs-main h2::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--h2, #d9a400); }
