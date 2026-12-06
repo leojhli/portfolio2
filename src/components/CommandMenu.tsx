@@ -3,7 +3,7 @@ import { getContent } from "../content/data"
 import { COMMAND_MENU_EVENT, commandShortcut, openAsciiMirror } from "../state/commands"
 import "../commands.css"
 
-type Mode = "film" | "quick"
+type Mode = "film" | "quick" | "lost"
 type Command = {
   id: string
   group: "Go to" | "Do" | "Open"
@@ -61,6 +61,11 @@ export default function CommandMenu({ mode, go }: { mode: Mode; go: (mode: Mode)
             { id: "c-projects", group: "Go to", label: "Projects", hint: "Chapter", run: () => void (window.location.hash = "projects") },
             { id: "c-contact", group: "Go to", label: "Contact", hint: "Chapter", run: () => void (window.location.hash = "contact") },
             { id: "quick", group: "Go to", label: "Home", hint: "Leave the film", keywords: "quickview resume summary exit", run: () => go("quick") },
+          ]
+        : mode === "lost"
+        ? [
+            { id: "quick", group: "Go to", label: "Home", hint: "Quickview", keywords: "quickview resume summary back", run: () => go("quick") },
+            { id: "film", group: "Go to", label: "Watch the film", hint: "The cinematic cloister", keywords: "3d animation movie", run: () => go("film") },
           ]
         : [
             ...(

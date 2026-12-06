@@ -508,6 +508,31 @@ test("experience is one line per role with a logo, and Quickview lists everythin
   }
 })
 
+test("an address the site does not have shows the 404 page, with ways out", async () => {
+  const r = await mount({ path: "/no/such-page" })
+  try {
+    const page = r.w.document.querySelector(".nf-page")
+    assert.ok(page, "the 404 page is shown")
+    assert.equal(r.w.document.querySelector(".cine-portfolio"), null)
+    assert.equal(r.w.location.pathname, "/no/such-page", "the address is left as it was typed")
+    assert.equal(r.w.document.title, "Not found — Leo Li")
+    assert.match(page.querySelector(".nf-code").textContent, /404 · \/no\/such-page/)
+    assert.ok(page.querySelector("h1").textContent.length > 0)
+    assert.ok(page.querySelector('.rs-brand[href="/"]'))
+    assert.ok(page.querySelector('.nf-ways a[href="/"]'), "a way home")
+    assert.ok(page.querySelector('.nf-ways a[href="/film"]'), "a way to the film")
+    assert.match(page.querySelector(".nf-field").getAttribute("aria-label"), /404/)
+    // The way home leads to Quickview.
+    await act(async () => page.querySelector('.nf-ways a[href="/"]').dispatchEvent(new r.w.MouseEvent("click", { bubbles: true, cancelable: true })))
+    for (let i = 0; i < 40 && !r.w.document.querySelector(".rs-page:not(.nf-page)"); i++)
+      await act(async () => new Promise((resolve) => setTimeout(resolve, 50)))
+    assert.ok(r.w.document.querySelector(".rs-page:not(.nf-page)"), "Quickview opens")
+    assert.equal(r.w.location.pathname, "/")
+  } finally {
+    await r.cleanup()
+  }
+})
+
 test("logo replay before assets arrive still starts the introduction", async () => {
   const f = await mount({ reduced: true })
   try {

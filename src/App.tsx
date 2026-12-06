@@ -8,21 +8,26 @@ import { AudioProvider } from './state/audio'
 import { PreferencesProvider } from './state/preferences'
 import './modes.css'
 
-type Mode = 'film' | 'quick'
+// 'lost' is the 404 page, for any address the site does not have.
+type Mode = 'film' | 'quick' | 'lost'
 // Each mode loads only its own code: Quickview visitors never download the film.
 const loaders = {
   film: () => import('./components/CinematicPortfolio'),
   quick: () => import('./components/ResumePage'),
+  lost: () => import('./components/NotFound'),
 }
-const views = { film: lazy(loaders.film), quick: lazy(loaders.quick) }
+const views = { film: lazy(loaders.film), quick: lazy(loaders.quick), lost: lazy(loaders.lost) }
 // The camera mirror loads only when someone opens it.
 const AsciiMirror = lazy(() => import('./components/AsciiMirror'))
 // Quickview is the site; the film is an extra at /film. The old Quickview
 // addresses still open it.
-const paths: Record<Mode, string> = { film: '/film', quick: '/' }
+const paths: Record<Exclude<Mode, 'lost'>, string> = { film: '/film', quick: '/' }
+const pathOf = (mode: Mode) => (mode === 'lost' ? window.location.pathname : paths[mode])
 const FILM_PATH = /^\/film\/?$/
-const QUICK_PATH = /^\/(quickview|resume)?\/?$/
-const modeOf = (pathname: string): Mode => (FILM_PATH.test(pathname) ? 'film' : 'quick')
+const QUICK_PATH = /^\/(quickview|resume|index\.html)?\/?$/
+const modeOf = (pathname: string): Mode =>
+  FILM_PATH.test(pathname) ? 'film' : QUICK_PATH.test(pathname) ? 'quick' : 'lost'
+const arriving: Record<Mode, string> = { film: 'Entering the film', quick: 'Opening Quickview', lost: 'Page not found' }
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 type ViewTransitionStart = (update: () => void) => {
   finished: Promise<void>
@@ -68,7 +73,7 @@ export default function App() {
       try {
         const transition = morph(() => {
           flushSync(() => {
-            if (push) window.history.pushState(null, '', paths[target])
+            if (push) window.history.pushState(null, '', pathOf(target))
             current.current = target
             setMode(target)
           })
@@ -92,7 +97,7 @@ export default function App() {
     setCurtain('in')
     // Cover the page and fetch the other mode at the same time.
     await Promise.all([loaders[target]().catch(() => {}), wait(560)])
-    if (push) window.history.pushState(null, '', paths[target])
+    if (push) window.history.pushState(null, '', pathOf(target))
     current.current = target
     setMode(target)
     window.scrollTo?.(0, 0)
@@ -160,7 +165,7 @@ export default function App() {
         <div className="mode-curtain" data-state={curtain} aria-hidden={curtain === 'idle'}>
           {curtain !== 'idle' && <Logo write pace={0.55} />}
           <p role="status">
-            {curtain === 'idle' ? '' : heading === 'quick' ? 'Opening Quickview' : 'Entering the film'}
+            {curtain === 'idle' ? '' : arriving[heading]}
           </p>
           <span className="mode-curtain-bar" />
         </div>

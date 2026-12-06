@@ -344,3 +344,20 @@ a.rs-hl-link:hover { background: color-mix(in srgb, var(--accent) 45%, transpare
   .rs-index a[aria-current] .rs-index-tick { width: 30px; height: 2px; background: var(--c); }
 }
 @media print { .rs-progress, .rs-index { display: none; } .rs-page [data-reveal] { opacity: 1 !important; transform: none !important; filter: none !important; } }
+
+/* The 404 page (see NotFound.tsx): the number in dots that gather into the
+   李 mark and back, a line on what happened, and the ways out. */
+.nf-main { padding-top: 40px; }
+.nf-field { display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; background: none; color: var(--rs-fg); cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.nf-field canvas { display: block; width: 100%; aspect-ratio: 520 / 240; }
+.nf-code { margin-top: 22px !important; color: var(--rs-muted); font: 12px/1.5 "Geist Mono", monospace; letter-spacing: .04em; }
+.nf-code code { color: var(--rs-fg); font: inherit; overflow-wrap: anywhere; }
+.nf-main h1 { margin-top: 6px !important; }
+.nf-ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px !important; list-style: none; }
+.nf-ways :is(a, button) { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--rs-line); border-radius: 999px;
+  background: color-mix(in srgb, var(--rs-fg) 3%, transparent); color: var(--rs-fg); font: inherit; font-size: 14px; text-decoration: none; cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, transform .2s ease; }
+.nf-ways :is(a, button):hover { border-color: var(--rs-fg); transform: translateY(-1px); }
+.nf-ways li:first-child a { border-color: var(--rs-fg); background: var(--rs-fg); color: var(--rs-bg); }
+.nf-ways kbd { color: var(--rs-muted); font: 11px "Geist Mono", monospace; }
+@media (prefers-reduced-motion: reduce) { .nf-ways :is(a, button) { transition: none; } .nf-ways :is(a, button):hover { transform: none; } }
