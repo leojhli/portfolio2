@@ -47,7 +47,8 @@ export type Project = {
   /** A looping, silent clip shown with the project. */
   video?: string
   poster?: string
-  /** A still for the project's dot thumbnail (see DotThumbnail.tsx). */
+  /** A still for the project's cover in the Quickview ring (falls back to `poster`,
+      then `image`) and for its dot thumbnail (see DotThumbnail.tsx). */
   cover?: string
   /** Where the thumbnail's crop sits, 0 to 1 on each axis. */
   coverFocus?: [number, number]
