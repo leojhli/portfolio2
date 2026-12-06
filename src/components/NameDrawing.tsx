@@ -1,20 +1,11 @@
 import { useEffect, useId, useRef, useState } from "react"
-import li from "../assets/name/li.json"
-import jia from "../assets/name/jia.json"
-import he from "../assets/name/he.json"
+import { chineseCharacters as characters, englishStrokes } from "../content/nameStrokes"
 import { usePrefs } from "../state/preferences"
 
-const characters = [li, jia, he]
 const strokeCount = characters.reduce((total, character) => total + character.strokes.length, 0)
 const strokeOffsets = characters.map((_, index) =>
   characters.slice(0, index).reduce((total, character) => total + character.strokes.length, 0),
 )
-// Original cursive lettering, following the pen rather than tracing glyph edges.
-const englishStrokes = [
-  "M75 122 C150 105 185 25 143 30 C110 33 107 137 67 177 C40 202 20 170 57 163 C96 153 126 185 164 169 C191 151 205 129 187 127 C157 126 151 179 183 178 C206 177 225 151 230 138 C209 125 199 169 222 176 C251 185 272 138 250 132 C234 122 226 142 238 148 C250 155 275 143 285 135",
-  "M375 122 C450 105 485 25 443 30 C410 33 407 137 367 177 C340 202 320 170 357 163 C396 153 426 185 464 169 C480 159 490 135 494 127 L480 161 Q472 184 499 174 L526 151",
-  "M502 102 L503 99",
-]
 
 export default function NameDrawing() {
   const id = useId().replace(/:/g, "")

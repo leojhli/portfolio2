@@ -56,7 +56,6 @@
 
 .rs-main { padding: 56px 0 24px; }
 .rs-main h1 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
-.rs-main h1 span[lang] { margin-left: 8px; color: var(--rs-muted); font-weight: 400; font-size: 22px; letter-spacing: .1em; }
 .rs-lead { margin-top: 12px !important; font-size: 16px; }
 /* The film, offered under the introduction: a strip of celluloid holding real
    frames from it (see FilmReel.tsx). Eight frames of 42 px height make one
@@ -168,7 +167,24 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
 .rs-org { background: color-mix(in srgb, var(--accent, var(--rs-fg)) var(--chip-alpha), var(--rs-chip)); box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--accent, var(--rs-fg)) 70%, transparent); }
 a.rs-org:hover { box-shadow: inset 0 -2px 0 var(--accent, var(--rs-fg)), inset 0 0 0 1px color-mix(in srgb, var(--accent, var(--rs-fg)) 45%, transparent); }
 
-.rs-name { background: linear-gradient(transparent 70%, color-mix(in srgb, #d9a400 40%, transparent) 70%, color-mix(in srgb, #d9a400 40%, transparent) 94%, transparent 94%); padding: 0 .06em; }
+/* The name is laser-engraved: each cut glows hot, sparks, and cools to the text colour. */
+.rs-engrave-button { display: block; padding: 0; border: 0; background: none; color: var(--rs-fg); text-align: left; cursor: pointer; touch-action: manipulation; }
+.rs-engrave-art { position: relative; display: flex; align-items: flex-end; height: 64px; }
+.rs-engrave-latin { height: 100%; width: auto; overflow: visible; }
+.rs-engrave-chinese { display: flex; align-items: flex-end; gap: 4px; height: 66px; }
+.rs-engrave-chinese > svg { height: 100%; width: auto; aspect-ratio: 1; overflow: visible; }
+.rs-engrave [data-ink] { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+.rs-engrave-latin [data-ink] { stroke-width: 11; }
+.rs-engrave-chinese [data-ink] { stroke-width: 200; }
+.rs-engrave-light { position: absolute; inset: -48px -64px; width: calc(100% + 128px); height: calc(100% + 96px); pointer-events: none; mix-blend-mode: normal; }
+.rs-engrave-hint { display: block; margin-top: 10px; font: 500 11px/1.2 "Geist Mono", monospace; letter-spacing: .08em; color: var(--rs-muted); opacity: 0; transition: opacity .4s; }
+.rs-engrave-button[data-done="true"] .rs-engrave-hint { opacity: .8; }
+.rs-engrave-button:is(:hover, :focus-visible) .rs-engrave-hint { opacity: 1; color: var(--rs-fg); }
+@media (max-width: 520px) {
+  .rs-engrave-art { height: 54px; }
+  .rs-engrave-chinese { height: 58px; }
+}
+
 
 .rs-main h2 { display: flex; align-items: center; gap: 10px; color: var(--rs-fg); }
 .rs-main h2::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--h2, #d9a400); }

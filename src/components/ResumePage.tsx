@@ -1,8 +1,9 @@
-import { Decrypt, Proximity } from "./TextFx"
+import { Decrypt } from "./TextFx"
 import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/commands"
 import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
+import NameEngraving from "./NameEngraving"
 import FilmReel from "./FilmReel"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
@@ -94,11 +95,7 @@ export default function ResumePage() {
       </header>
 
       <main className="rs-main">
-        <h1>
-          <span className="rs-name">
-            <Proximity text={c.profile.displayName} />
-          </span> <span lang="zh">{c.profile.chineseName}</span>
-        </h1>
+        <NameEngraving />
         <p className="rs-lead">
           I study{" "}
           <PreviewLink className="rs-hl rs-hl-link" style={tint(UW_GOLD)} href={c.education.programUrl} preview={c.education.programPreview}>
