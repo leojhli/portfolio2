@@ -74,23 +74,50 @@
 .cmdk-foot { display: flex; gap: 16px; padding: 9px 16px; border-top: 1px solid #222; color: #6d6d68; font: 10px/1.4 "Geist Mono", monospace; }
 .cmdk-foot kbd { margin-right: 3px; }
 
-/* The shortcut chip in each mode's header. */
+/* The shortcut in each mode's header, as two keycaps (see ShortcutKeys.tsx).
+   Pointing at them taps the combination out, one key after the other; a
+   click, or the real keys on the visitor's keyboard, holds them down. */
 .cmdk-hint {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
+  gap: 3px;
+  padding: 2px 0 4px;
+  border: 0;
   background: transparent;
   color: inherit;
-  opacity: .62;
-  font: 10px/1.4 "Geist Mono", monospace;
-  letter-spacing: .08em;
+  opacity: .72;
   cursor: pointer;
   transition: opacity .2s ease;
 }
 .cmdk-hint:hover, .cmdk-hint:focus-visible { opacity: 1; }
+.cmdk-cap {
+  display: inline-grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+  border-bottom-width: 3px;
+  border-radius: 5px;
+  background: color-mix(in srgb, currentColor 5%, transparent);
+  color: inherit;
+  font: 500 10px/1 "Geist Mono", monospace;
+  letter-spacing: .02em;
+  transition: transform .09s ease, border-bottom-width .09s ease, margin-top .09s ease, background .15s ease;
+}
+.cmdk-hint:hover .cmdk-cap { animation: cmdk-tap .5s ease both; }
+.cmdk-hint:hover .cmdk-cap + .cmdk-cap { animation-delay: .11s; }
+.cmdk-hint:active .cmdk-cap, .cmdk-cap[data-held] {
+  animation: none;
+  border-bottom-width: 1px;
+  margin-top: 2px;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+@keyframes cmdk-tap {
+  0%, 100% { border-bottom-width: 3px; margin-top: 0; }
+  30%, 55% { border-bottom-width: 1px; margin-top: 2px; background: color-mix(in srgb, currentColor 14%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) { .cmdk-hint:hover .cmdk-cap { animation: none; } }
 @media (hover: none) { .cmdk-hint { display: none; } }
 
 .mirror { place-items: center; padding-top: 24px; }

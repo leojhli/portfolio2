@@ -12,7 +12,8 @@ import { getContent, type Project } from "../content/data"
 import { usePrefs } from "../state/preferences"
 import Logo from "./Logo"
 import AsciiPreview from "./AsciiPreview"
-import { commandShortcut, openAsciiMirror, openCommandMenu } from "../state/commands"
+import ShortcutKeys from "./ShortcutKeys"
+import { openAsciiMirror } from "../state/commands"
 import ContactIcon from "./ContactIcon"
 import { createCloisterAudio, type CloisterAudio } from "../effects/cloisterAudio"
 import "../cinematic.css"
@@ -440,9 +441,7 @@ export default function CinematicPortfolio() {
         <a className="cine-mode-link" href="/">
           Exit film
         </a>
-        <button type="button" className="cmdk-hint" onClick={openCommandMenu} aria-label="Open the command menu">
-          {commandShortcut()}
-        </button>
+        <ShortcutKeys />
         <button
           type="button"
           className="cine-sound"
