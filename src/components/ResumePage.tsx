@@ -5,7 +5,6 @@ import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameEngraving from "./NameEngraving"
 import FilmReel from "./FilmReel"
-import MusicCorner from "./MusicCorner"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
@@ -21,16 +20,16 @@ const filled = (value: string | undefined) =>
   !!value?.trim() && !value.trim().startsWith("[")
 const contacts = c.contacts.filter((item) => item.href && item.id !== "resume")
 
-const UW_GOLD = "#d9a400"
+const UW_GOLD = "#bc8c30"
 const tint = (accent?: string) => (accent ? ({ "--accent": accent } as CSSProperties) : undefined)
-const SKILL_COLOURS: Record<string, string> = { Languages: "#3d7bff", Frameworks: "#7c5cff", Platforms: "#1f9d6b" }
-// Each link wears its own brand's colour.
+const SKILL_COLOURS: Record<string, string> = { Languages: "#4e9cda", Frameworks: "#9b85d7", Platforms: "#45ac7b" }
+// Each link gets a colour from the page palette.
 const CONTACT_COLOURS: Record<string, string> = {
-  email: "#d9a400",
-  linkedin: "#0a66c2",
-  github: "#6e5494",
+  email: "#bc8c30",
+  linkedin: "#4e9cda",
+  github: "#9b85d7",
   x: "var(--rs-fg)",
-  instagram: "#e1306c",
+  instagram: "#ce7499",
 }
 
 function Org({ item }: { item: Pick<Experience, "organization" | "logo" | "url" | "accent" | "preview"> }) {
@@ -292,8 +291,6 @@ export default function ResumePage() {
         <span>© {new Date().getFullYear()} Leo Li</span>
         <a href="/film">Watch the film →</a>
       </footer>
-      {/* The music player stays in the bottom-right corner while the page scrolls. */}
-      <MusicCorner />
       <Cursor />
     </div>
   )

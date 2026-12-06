@@ -99,11 +99,6 @@ const content = {
     // A music file in public/ (for example "/music/theme.mp3") replaces the
     // generated score. Only use a recording you have the rights to publish.
     music: "/music/theme.mp3" as string | undefined,
-    // The music player in Quickview's corner plays this Spotify playlist,
-    // showing its name and cover until a song starts.
-    playlist: "spotify:playlist:6EAI1oeyGFa18duBmOMnVx" as string | undefined,
-    playlistTitle: "🫠",
-    playlistCover: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84ba6376679c06c7d2823b2aa4",
   },
   contacts: [
     { id: "email", label: "Email", href: "mailto:l734li@uwaterloo.ca" },
@@ -120,7 +115,7 @@ const content = {
       organization: "University of Waterloo",
       logo: "/logos/uwaterloo.webp",
       url: "https://uwaterloo.ca/",
-      accent: "#d9a400",
+      accent: "#bc8c30",
       preview: { kind: "logo", src: "/logos/uwaterloo-lg.webp", caption: "University of Waterloo" },
       dates: "Nov 2026 – Present",
       summary:
@@ -135,7 +130,7 @@ const content = {
       role: "Software Engineer",
       organization: "UW Reality Labs",
       logo: "/logos/uw-reality-labs.webp",
-      accent: "#7c5cff",
+      accent: "#9b85d7",
       url: "https://uwrealitylabs.com/",
       preview: { kind: "logo", src: "/logos/uw-reality-labs-lg.webp", caption: "uwrealitylabs.com" },
       dates: "Sep 2026 – Present",
@@ -155,7 +150,7 @@ const content = {
       role: "Competitive Swim Coach",
       organization: "Markham Aquatic Club",
       logo: "/logos/markham-aquatic.webp",
-      accent: "#f2b705",
+      accent: "#c8a23c",
       url: "https://www.gomotionapp.com/team/canmac/page/home",
       preview: { kind: "logo", src: "/logos/markham-aquatic-lg.webp", caption: "Markham Aquatic Club" },
     },
@@ -164,7 +159,7 @@ const content = {
       role: "Swim Instructor",
       organization: "Olympian School of Swimming",
       logo: "/logos/olympian-swimming.webp",
-      accent: "#1e88e5",
+      accent: "#5b8fd6",
       url: "https://www.olympianswimming.com/",
       preview: { kind: "logo", src: "/logos/olympian-swimming-lg.webp", caption: "olympianswimming.com" },
     },
@@ -192,7 +187,7 @@ const content = {
       id: "betago",
       landmark: "lighthouse",
       title: "BetaGo",
-      accent: "#1f9d6b",
+      accent: "#45ac7b",
       preview: { kind: "video", src: "/projects/betago.mp4", poster: "/projects/betago.jpg", caption: "BetaGo playing itself" },
       summary:
         "A 9×9 Go engine with capture, suicide, ko, and area scoring rules, an interactive board, and seeded Monte Carlo tree search. A CPU policy/value network guides the neural search and trains through a resumable self-play pipeline. Optimizing liberty checks and board copying made search 2.7× faster (312 ms to 115 ms).",
@@ -212,7 +207,7 @@ const content = {
       id: "video-to-ascii",
       landmark: "observatory",
       title: "Video to ASCII",
-      accent: "#0aa3b8",
+      accent: "#00aab8",
       preview: { kind: "ascii", src: "/projects/cloister-clip.mp4", caption: "Live: video → ASCII" },
       summary:
         "A reusable React component that renders video as ASCII in real time. A two-pass WebGL2 pipeline matches glyphs by six regions and draws grids up to 500 columns wide at 30 FPS. It exports video in the browser at up to 1920 px, and 40 unit tests cover playback and export.",
@@ -230,7 +225,7 @@ const content = {
       id: "did-you-even-listen",
       landmark: "rocket",
       title: "Did You Even Listen",
-      accent: "#e0478f",
+      accent: "#ce7499",
       summary:
         "An Obsidian plugin that records a lecture, transcribes it live with Groq Whisper, and compares your notes against AI-generated ones. It points out what is missing, incorrect, vague, or wordy through Socratic questions and quizzes, without handing over the answers.",
       technologies: ["TypeScript", "Obsidian API", "Groq", "esbuild"],
@@ -245,7 +240,7 @@ const content = {
       id: "scriba",
       landmark: "windmill",
       title: "Scriba",
-      accent: "#e8792b",
+      accent: "#d07e4e",
       summary:
         "A Chrome extension and Wasp app that turn any YouTube video in the language you're learning into study material. Pause and a hand-sketched scroll slides in with a Claude translation, grammar and slang notes, an isolated dialogue clip and a voiced summary. Every paused line becomes a flashcard with shadowing practice.",
       technologies: ["TypeScript", "Chrome Extension", "Wasp", "Claude", "ElevenLabs", "three.js"],
@@ -260,7 +255,7 @@ const content = {
       id: "roboflow-frame-timing",
       landmark: "antenna",
       title: "Uneven Cameras vs. Roboflow Inference",
-      accent: "#6d5dfc",
+      accent: "#7991df",
       summary:
         "A benchmark of what Roboflow Inference's live pipeline does when a camera delivers frames in bursts, after stalls or with jitter. A fake live camera tags every frame with a pixel barcode, so 52 configurations × 300 frames show exactly which frames were inferred, dropped or delayed. It found that the 1.8 processing modes are held back by the default buffer strategy.",
       technologies: ["Python", "Roboflow Inference", "YOLOv8", "OpenCV", "Matplotlib"],
@@ -275,7 +270,7 @@ const content = {
       id: "codeproof",
       landmark: "lighthouse",
       title: "CodeProof",
-      accent: "#2f8fdb",
+      accent: "#4e9cda",
       summary:
         "A Hack the North project that helps you understand the code you build with AI. A VS Code extension captures your saved changes, a local model asks you to explain them and grades your answer, and AI coding help unlocks only after you pass. Everything runs locally with Ollama, with no paid API.",
       technologies: ["Python", "FastAPI", "React", "VS Code API", "Ollama", "SQLite"],
