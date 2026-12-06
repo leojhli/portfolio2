@@ -104,6 +104,8 @@ const content = {
     // A music file in public/ (for example "/music/theme.mp3") replaces the
     // generated score. Only use a recording you have the rights to publish.
     music: "/music/theme.mp3" as string | undefined,
+    // The record in Quickview's corner plays this Spotify playlist.
+    playlist: "spotify:playlist:6EAI1oeyGFa18duBmOMnVx" as string | undefined,
   },
   contacts: [
     { id: "email", label: "Email", href: "mailto:l734li@uwaterloo.ca" },
@@ -145,20 +147,6 @@ const content = {
         "Built a Python validation tool for gesture-recognition datasets, auditing 372 recordings across 22 JSON files and reporting data-quality issues with precise source locations.",
         "Implemented 5 dataset validation checks, covering missing sequence and confidence fields, empty recording lists, invalid record types, and empty recording objects.",
         "Implemented sliding-window segmentation, confidence filtering, and sequence padding to prepare gesture data for ML training.",
-      ],
-    },
-    {
-      id: "coding-in-unity",
-      role: "Creator",
-      organization: "Coding In Unity",
-      logo: "/logos/coding-in-unity.webp",
-      preview: { kind: "image", src: "/previews/coding-in-unity.webp", caption: "youtube.com/@CodingInUnity" },
-      accent: "#3d7bff",
-      url: "https://www.youtube.com/@CodingInUnity",
-      dates: "May 2020 – Present",
-      summary: "Published 50 Unity tutorials, reaching 2k subscribers and 210k views.",
-      points: [
-        "Published 50 Unity tutorials on a game development YouTube channel, reaching 2k subscribers and 210k views.",
       ],
     },
   ] as Experience[],

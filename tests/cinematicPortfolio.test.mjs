@@ -409,7 +409,6 @@ test("experience is one line per role with a logo, and Quickview lists everythin
       [
         "Undergraduate Researcher @ University of Waterloo",
         "Software Engineer @ UW Reality Labs",
-        "Creator @ Coding In Unity",
       ],
     )
     for (const li of roles) {
@@ -444,11 +443,11 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     assert.ok(page, "Quickview is the home page")
     assert.equal(r.w.document.querySelector(".cine-portfolio"), null)
     assert.equal(r.w.document.querySelector("[data-controlled-scene]"), null, "no 3D scene in Quickview")
-    for (const text of [/Fast Multipole Attention/, /372 recordings/, /50 Unity tutorials/, /312 ms to 115 ms/, /Groq Whisper/, /Computer Engineering/, /PyTorch/])
+    for (const text of [/Fast Multipole Attention/, /372 recordings/, /312 ms to 115 ms/, /Groq Whisper/, /Computer Engineering/, /PyTorch/])
       assert.match(page.textContent, text)
     // Key numbers are highlighted with their meaning, not just the digits.
     const marks = [...page.querySelectorAll("mark.rs-hl")].map((m) => m.textContent)
-    for (const expected of ["372 recordings", "22 JSON files", "5 dataset validation checks", "2k subscribers", "210k views", "(2.70×)", "500 columns", "30 FPS"])
+    for (const expected of ["372 recordings", "22 JSON files", "5 dataset validation checks", "(2.70×)", "500 columns", "30 FPS"])
       assert.ok(marks.includes(expected), `highlights "${expected}" (got ${marks.join(", ")})`)
     assert.ok(!marks.some((m) => /^9×?$/.test(m)), "9×9 is part of a name, not a metric")
     assert.ok([...page.querySelectorAll(".rs-term")].some((t) => t.textContent === "SLAM system"))
