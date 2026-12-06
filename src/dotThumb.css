@@ -1,9 +1,0 @@
-/* DotThumbnail: the picture as dots, sharpening on hover. Size it from the
-   outside with a width and an aspect-ratio; the colour is the dots' ink. */
-.dot-thumb { position: relative; display: block; overflow: hidden; border-radius: 8px;
-  background: color-mix(in srgb, currentColor 4%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 10%, transparent); }
-.dot-thumb canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%;
-  opacity: 0; transition: opacity .4s ease; }
-.dot-thumb[data-ready] canvas { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .dot-thumb canvas { transition: none; } }

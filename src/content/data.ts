@@ -47,10 +47,6 @@ export type Project = {
   /** A looping, silent clip shown with the project. */
   video?: string
   poster?: string
-  /** A still for the project's dot thumbnail (see DotThumbnail.tsx). */
-  cover?: string
-  /** Where the thumbnail's crop sits, 0 to 1 on each axis. */
-  coverFocus?: [number, number]
   /** "ascii" plays `video` behind a sweeping video-to-ASCII divider. */
   demo?: "ascii"
   mediaLabel?: string
@@ -185,8 +181,6 @@ const content = {
       repoUrl: "https://github.com/leojhli/BetaGo",
       video: "/projects/betago.mp4",
       poster: "/projects/betago.jpg",
-      cover: "/projects/betago.jpg",
-      coverFocus: [0.5, 0.45],
       mediaLabel:
         "Timelapse of the BetaGo board window: Monte Carlo tree search as Black plays a full 9×9 game against a random player.",
     },
@@ -206,7 +200,6 @@ const content = {
       ],
       repoUrl: "https://github.com/leojhli/VideoToAscii",
       video: "/projects/cloister-clip.mp4",
-      cover: "/projects/cloister-clip.jpg",
       demo: "ascii",
     },
     {
