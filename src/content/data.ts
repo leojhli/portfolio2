@@ -215,6 +215,7 @@ const content = {
         "Implemented real-time lecture transcription using Groq Whisper and AI-powered note analysis, metacognition assessment, and quiz generation using Llama 3.3.",
         "Designed structured JSON prompts and feedback workflows that identify missing, incorrect, vague, and verbose notes without directly revealing answers.",
       ],
+      repoUrl: "https://github.com/Estarguan/DidYouEvenListen",
     },
   ] as Project[],
   beyond: {
