@@ -99,11 +99,6 @@ const content = {
     // A music file in public/ (for example "/music/theme.mp3") replaces the
     // generated score. Only use a recording you have the rights to publish.
     music: "/music/theme.mp3" as string | undefined,
-    // The music player in Quickview's corner plays this Spotify playlist,
-    // showing its name and cover until a song starts.
-    playlist: "spotify:playlist:6EAI1oeyGFa18duBmOMnVx" as string | undefined,
-    playlistTitle: "🫠",
-    playlistCover: "https://image-cdn-ak.spotifycdn.com/image/ab67706c0000da84ba6376679c06c7d2823b2aa4",
   },
   contacts: [
     { id: "email", label: "Email", href: "mailto:l734li@uwaterloo.ca" },
