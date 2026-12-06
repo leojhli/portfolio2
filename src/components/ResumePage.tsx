@@ -9,6 +9,7 @@ import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
+import ProjectRing, { openProject } from "./ProjectRing"
 import "../resume.css"
 
 const c = getContent()
@@ -58,6 +59,11 @@ export default function ResumePage() {
     check()
     window.addEventListener("scroll", check, { passive: true })
     return () => window.removeEventListener("scroll", check)
+  }, [])
+  // An address that names a project (#project-betago) opens it.
+  useEffect(() => {
+    const match = /^#project-(.+)$/.exec(window.location.hash)
+    if (match) requestAnimationFrame(() => openProject(decodeURIComponent(match[1])))
   }, [])
   const current = c.experience.filter((item) => /present/i.test(item.dates))
 
@@ -163,9 +169,10 @@ export default function ResumePage() {
           <h2 id="rs-projects">
             <Decrypt text="Projects" />
           </h2>
+          <ProjectRing projects={c.projects} />
           <ol className="rs-entries">
             {c.projects.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
+              <li key={item.id} id={`project-${item.id}`} style={tint(item.accent)}>
                 <div className="rs-entry-head">
                   <h3>
                     {item.repoUrl ? (

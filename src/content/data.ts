@@ -44,6 +44,8 @@ export type Project = {
   accent?: string
   preview?: Preview
   image?: string
+  /** Portrait picture on the project's cover in the Quickview ring; falls back to `poster`, then `image`. */
+  cover?: string
   /** A looping, silent clip shown with the project. */
   video?: string
   poster?: string
@@ -212,6 +214,7 @@ const content = {
       ],
       repoUrl: "https://github.com/leojhli/VideoToAscii",
       video: "/projects/cloister-clip.mp4",
+      cover: "/projects/video-to-ascii.jpg",
       demo: "ascii",
     },
     {
