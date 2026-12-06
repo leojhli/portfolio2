@@ -6,10 +6,10 @@ const CRUISE = 1
 const RUN = 7
 
 /**
- * The way into the film from Quickview: a strip of celluloid holding real
- * frames from it, drifting through the gate. Pointing at it runs the
- * projector up to speed; leaving lets it coast back down. Visitors who prefer
- * reduced motion get the strip standing still.
+ * The way into the film from Quickview's top bar: a short strip of celluloid
+ * holding real frames from it, drifting through the gate, with no words.
+ * Pointing at it runs the projector up to speed; leaving lets it coast back
+ * down. Visitors who prefer reduced motion get the strip standing still.
  */
 export default function FilmReel() {
   const strip = useRef<HTMLSpanElement>(null)
@@ -54,18 +54,14 @@ export default function FilmReel() {
   }, [])
 
   return (
-    <a className="rs-film" href="/film">
+    <a className="rs-film" href="/film" aria-label="Watch the film" data-tip="Watch the film">
       <span className="rs-reel" aria-hidden="true">
         <span className="rs-reel-strip" ref={strip} />
         <span className="rs-reel-play">
-          <svg viewBox="0 0 10 12" width="10" height="12">
+          <svg viewBox="0 0 10 12" width="6" height="7">
             <path d="M0 0 10 6 0 12Z" fill="currentColor" />
           </svg>
         </span>
-      </span>
-      <span className="rs-film-text">
-        <span className="rs-film-title">Watch the film</span>
-        <span className="rs-muted">a short run through a hand-drawn cloister</span>
       </span>
     </a>
   )
