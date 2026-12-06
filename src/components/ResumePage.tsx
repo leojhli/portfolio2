@@ -9,6 +9,7 @@ import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
 import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
+import Joiner from "./Joiner"
 import "../resume.css"
 
 const c = getContent()
@@ -193,6 +194,13 @@ export default function ResumePage() {
               </li>
             ))}
           </ol>
+        </section>
+
+        <section aria-labelledby="rs-photos">
+          <h2 id="rs-photos">
+            <Decrypt text="Photos" />
+          </h2>
+          <Joiner />
         </section>
 
         <section aria-labelledby="rs-education">
