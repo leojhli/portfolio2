@@ -5,7 +5,7 @@ import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameEngraving from "./NameEngraving"
 import FilmReel from "./FilmReel"
-import Turntable from "./Turntable"
+import MusicCorner from "./MusicCorner"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
@@ -264,8 +264,8 @@ export default function ResumePage() {
         <span>© {new Date().getFullYear()} Leo Li</span>
         <a href="/film">Watch the film →</a>
       </footer>
-      {/* The record player stays in the bottom-right corner while the page scrolls. */}
-      <Turntable />
+      {/* The music player stays in the bottom-right corner while the page scrolls. */}
+      <MusicCorner />
       <Cursor />
     </div>
   )
