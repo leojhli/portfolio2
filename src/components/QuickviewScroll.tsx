@@ -7,7 +7,9 @@ const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-lead", "soft"],
   [".rs-film", "soft"],
   [".rs-main section > h2", "soft"],
-  [".rs-dash > li"],
+  // Not the folded non-technical list: its items sit clipped to nothing until
+  // opened, so the observer can miss them and they would stay invisible.
+  [".rs-main section > .rs-dash > li"],
   [".rs-entries > li"],
   [".rs-entries > li > p"],
   [".rs-entries > li > .rs-try"],
