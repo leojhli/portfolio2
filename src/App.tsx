@@ -17,6 +17,13 @@ const loaders = {
   lost: () => import('./components/NotFound'),
 }
 const views = { film: lazy(loaders.film), quick: lazy(loaders.quick), lost: lazy(loaders.lost) }
+// Start fetching a mode the moment a visitor shows intent (hover, focus,
+// touch), so by the click it is already here and the switch is instant.
+const fetched = new Map<Mode, Promise<unknown>>()
+const prefetchMode = (mode: Mode) => {
+  if (!fetched.has(mode)) fetched.set(mode, loaders[mode]().catch(() => fetched.delete(mode)))
+  return fetched.get(mode)!
+}
 // The camera mirror loads only when someone opens it.
 const AsciiMirror = lazy(() => import('./components/AsciiMirror'))
 // Quickview is the site; the film is an extra at /film. The old Quickview
@@ -55,17 +62,30 @@ export default function App() {
   const [heading, setHeading] = useState<Mode>(mode)
   const current = useRef(mode)
   const busy = useRef(false)
+  // A navigation asked for mid-switch (a quick Back, say) runs right after it
+  // instead of being dropped.
+  const queued = useRef<{ target: Mode; push: boolean } | null>(null)
   const origin = useRef({ x: 0, y: 0 })
   const [mirror, setMirror] = useState(false)
   const closeMirror = useCallback(() => setMirror(false), [])
 
-  const go = useCallback(async (target: Mode, push: boolean) => {
-    if (busy.current || target === current.current) return
+  const go = useCallback(async (target: Mode, push: boolean): Promise<void> => {
+    if (busy.current) {
+      queued.current = { target, push }
+      return
+    }
+    if (target === current.current) return
     busy.current = true
+    const settle = () => {
+      busy.current = false
+      const next = queued.current
+      queued.current = null
+      if (next) void go(next.target, next.push)
+    }
     const morph = viewTransition()
     if (morph) {
       // Load first so the swap inside the transition is instant.
-      await loaders[target]().catch(() => {})
+      await prefetchMode(target)
       const root = document.documentElement
       root.style.setProperty('--vt-x', `${origin.current.x}px`)
       root.style.setProperty('--vt-y', `${origin.current.y}px`)
@@ -90,13 +110,13 @@ export default function App() {
         // A skipped transition still swapped the mode.
       }
       delete root.dataset.modeTransition
-      busy.current = false
+      settle()
       return
     }
     setHeading(target)
     setCurtain('in')
     // Cover the page and fetch the other mode at the same time.
-    await Promise.all([loaders[target]().catch(() => {}), wait(560)])
+    await Promise.all([prefetchMode(target), wait(560)])
     if (push) window.history.pushState(null, '', pathOf(target))
     current.current = target
     setMode(target)
@@ -105,7 +125,7 @@ export default function App() {
     setCurtain('out')
     await wait(560)
     setCurtain('idle')
-    busy.current = false
+    settle()
   }, [])
 
   const navigate = useCallback((target: Mode) => {
@@ -134,6 +154,14 @@ export default function App() {
       origin.current = { x: event.clientX, y: event.clientY }
       void go(modeOf(url.pathname), true)
     }
+    const intent = (event: Event) => {
+      const link = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null
+      if (!link) return
+      const url = new URL(link.href, window.location.href)
+      if (url.origin !== window.location.origin) return
+      const target = modeOf(url.pathname)
+      if (target !== 'lost' && target !== current.current) void prefetchMode(target)
+    }
     const showMirror = () => setMirror(true)
     window.addEventListener(ASCII_MIRROR_EVENT, showMirror)
     const back = () => {
@@ -141,10 +169,13 @@ export default function App() {
       void go(modeOf(window.location.pathname), false)
     }
     document.addEventListener('click', click)
+    for (const type of ['pointerover', 'focusin', 'touchstart'] as const)
+      document.addEventListener(type, intent, { passive: true })
     window.addEventListener('popstate', back)
     return () => {
       window.removeEventListener(ASCII_MIRROR_EVENT, showMirror)
       document.removeEventListener('click', click)
+      for (const type of ['pointerover', 'focusin', 'touchstart'] as const) document.removeEventListener(type, intent)
       window.removeEventListener('popstate', back)
     }
   }, [go])
@@ -156,7 +187,7 @@ export default function App() {
         <Suspense fallback={null}>
           <View />
         </Suspense>
-        <CommandMenu mode={mode} go={navigate} />
+        <CommandMenu mode={mode} go={navigate} prefetch={prefetchMode} />
         {mirror && (
           <Suspense fallback={null}>
             <AsciiMirror onClose={closeMirror} />
