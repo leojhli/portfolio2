@@ -44,7 +44,7 @@ export default function QuickviewScroll() {
   useEffect(() => {
     const page = document.querySelector<HTMLElement>(".rs-page")
     if (!page) return
-    const heads = [...page.querySelectorAll<HTMLElement>(".rs-main section > h2[id]")]
+    const heads = [...page.querySelectorAll<HTMLElement>(".rs-main section > h2[id]:not([data-index=\"off\"])")]
     setSections(
       heads.map((h) => ({
         id: h.id,
