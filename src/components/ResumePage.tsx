@@ -159,7 +159,7 @@ export default function ResumePage() {
         </section>
 
         <section aria-labelledby="rs-other-work">
-          <h2 id="rs-other-work">
+          <h2 id="rs-other-work" data-index="off">
             <button
               type="button"
               className="rs-fold"
