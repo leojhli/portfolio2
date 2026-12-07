@@ -176,6 +176,7 @@ const content = {
       logo: "/logos/markham-aquatic.webp",
       accent: "#c8a23c",
       url: "https://www.gomotionapp.com/team/canmac/page/home",
+      dates: "Jan 2025 – Jun 2026",
       preview: { kind: "logo", src: "/logos/markham-aquatic-lg.webp", caption: "Markham Aquatic Club" },
     },
     {
@@ -185,9 +186,10 @@ const content = {
       logo: "/logos/olympian-swimming.webp",
       accent: "#5b8fd6",
       url: "https://www.olympianswimming.com/",
+      dates: "May 2024 – Mar 2026",
       preview: { kind: "logo", src: "/logos/olympian-swimming-lg.webp", caption: "olympianswimming.com" },
     },
-  ] as Pick<Experience, "id" | "role" | "organization" | "logo" | "accent" | "url" | "preview">[],
+  ] as Pick<Experience, "id" | "role" | "organization" | "logo" | "accent" | "url" | "preview" | "dates">[],
   education: {
     school: "University of Waterloo",
     logo: "/logos/uwaterloo.webp",

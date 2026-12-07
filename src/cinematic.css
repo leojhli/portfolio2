@@ -283,6 +283,7 @@
 .cine-roles-plain > li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: center; padding: 8px 0; }
 .cine-roles-plain .cine-role-logo { width: 28px; height: 28px; border-radius: 6px; }
 .cine-roles-plain p { margin: 0; font-size: 15px; color: #dededa; }
+.cine-role-dates { display: block; margin-top: 2px; color: #90908c; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
 .cine-mode-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 6px; background: rgb(5 5 5 / 42%); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: #b8b8b5; font-size: 11px; text-decoration: none; }
 .cine-mode-link:hover { color: #fff; }
 @media (max-width: 800px) {
