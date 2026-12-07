@@ -128,3 +128,38 @@ test("the cursor draws only for a mouse, and swells over buttons", async () => {
   await act(async () => root.unmount())
   assert.equal(w.document.documentElement.dataset.cursor, undefined, "the system cursor comes back")
 })
+
+test("a tap on empty space has its own lighter sound", () => {
+  const ctx = fakeContext()
+  const engine = sounds.createClickSounds(() => ctx, () => 0.5)
+  engine.play("tap")
+  const tapped = ctx.started
+  assert.ok(tapped >= 3, "tap layers a droplet, a thud and an edge")
+  engine.play("tap")
+  assert.equal(ctx.started, tapped, "two taps 0 ms apart play once")
+})
+
+test("clicks on text and empty space tap; typing fields stay quiet", async () => {
+  const { w, root } = page('<p id="t">Words</p><input id="i" /><button id="b">Go</button>')
+  const ctx = fakeContext()
+  w.AudioContext = function () { return ctx }
+  globalThis.AudioContext = w.AudioContext
+  Object.defineProperty(w.document.documentElement, "clientWidth", { value: 1000 })
+  await act(async () => root.render(React.createElement(ClickSounds)))
+  const press = (id) => {
+    const e = new w.MouseEvent("pointerdown", { bubbles: true, button: 0, clientX: 10, clientY: 10 })
+    ;(id ? w.document.getElementById(id) : w.document.body).dispatchEvent(e)
+    w.document.dispatchEvent(new w.MouseEvent("pointerup", { bubbles: true }))
+  }
+  press("t")
+  const afterText = ctx.started
+  assert.ok(afterText > 0, "text taps")
+  ctx.currentTime += 1
+  press("i")
+  assert.equal(ctx.started, afterText, "an input stays quiet")
+  ctx.currentTime += 1
+  press(null)
+  assert.ok(ctx.started > afterText, "empty space taps")
+  await act(async () => root.unmount())
+  delete globalThis.AudioContext
+})
