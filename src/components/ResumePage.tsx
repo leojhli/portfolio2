@@ -90,7 +90,7 @@ export default function ResumePage() {
       <QuickviewScroll />
       <header className="rs-top">
         <a className="rs-brand" href="/" aria-label="Leo Li, home">
-          <Logo intro />
+          <Logo />
         </a>
         <nav aria-label="Modes">
           <FilmReel />

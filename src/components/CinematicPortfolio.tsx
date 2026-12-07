@@ -416,7 +416,7 @@ export default function CinematicPortfolio() {
             else visit(0)
           }}
         >
-          <Logo intro={story.phase !== "loading" || failed} />
+          <Logo />
           <span>
             LEO LI <small>{c.profile.chineseName}</small>
           </span>

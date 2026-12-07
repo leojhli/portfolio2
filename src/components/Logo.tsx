@@ -26,7 +26,6 @@ function bounds(d: string) {
 }
 
 const MORPH_MS = 900
-const INTRO_HOLD_MS = 1800
 
 const calm = () =>
   typeof requestAnimationFrame === "undefined" ||
@@ -35,9 +34,8 @@ const calm = () =>
 /**
  * The pieces of 李 are the letters of "Leo Li". Pointing at (or focusing)
  * the link around the logo unfolds it into the word; leaving folds it back.
- * With `intro`, it opens as "Leo Li" and folds into 李 once.
  */
-function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boolean) {
+function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean) {
   useLayoutEffect(() => {
     const el = svg.current
     if (!on || !el) return
@@ -47,7 +45,6 @@ function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boo
     let goal = 0
     let raf = 0
     let last = 0
-    let hold = 0
 
     const paint = () => {
       const f = morphFrame(t)
@@ -71,7 +68,6 @@ function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boo
       raf = t === goal ? 0 : requestAnimationFrame(tick)
     }
     const go = (to: number) => {
-      window.clearTimeout(hold)
       goal = to
       if (calm()) {
         t = to
@@ -84,12 +80,6 @@ function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boo
       }
     }
 
-    if (intro && !calm()) {
-      t = goal = 1
-      paint()
-      hold = window.setTimeout(() => go(0), INTRO_HOLD_MS)
-    }
-
     const host = el.closest<HTMLElement>("a, button") ?? el.parentElement!
     const enter = (e: PointerEvent) => e.pointerType !== "touch" && go(1)
     const leave = (e: PointerEvent) => e.pointerType !== "touch" && go(0)
@@ -100,7 +90,6 @@ function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boo
     host.addEventListener("focus", focus)
     host.addEventListener("blur", blur)
     return () => {
-      window.clearTimeout(hold)
       if (raf) cancelAnimationFrame(raf)
       host.removeEventListener("pointerenter", enter)
       host.removeEventListener("pointerleave", leave)
@@ -109,7 +98,7 @@ function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boo
       t = 0
       paint()
     }
-  }, [svg, on, intro])
+  }, [svg, on])
 }
 
 /**
@@ -117,11 +106,11 @@ function useUnfold(svg: RefObject<SVGSVGElement | null>, on: boolean, intro: boo
  * the character is written, like a brush, then holds. Otherwise it unfolds
  * into "Leo Li" when its link is pointed at (see useUnfold).
  */
-export default function Logo({ write = false, pace = 1, intro = false }: { write?: boolean; pace?: number; intro?: boolean }) {
+export default function Logo({ write = false, pace = 1 }: { write?: boolean; pace?: number }) {
   const { mode } = usePrefs()
   const uid = useId().replace(/:/g, "")
   const ref = useRef<SVGSVGElement>(null)
-  useUnfold(ref, mode !== "ascii" && !write, intro)
+  useUnfold(ref, mode !== "ascii" && !write)
   if (mode === "ascii")
     return (
       <span aria-hidden="true" className="text-sm tracking-tight">
