@@ -35,3 +35,15 @@ export function ramp(frame: number, from: number, to: number) {
   const t = interpolate(frame, [from, to], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
   return 1 - Math.pow(1 - t, 3)
 }
+
+/** Repeatable pseudo-random numbers, so every render draws the same scene. */
+export function rng(seed: number) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0
+    let t = s
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
