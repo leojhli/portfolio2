@@ -82,9 +82,6 @@ export default function NameScramble() {
             </span>
           ))}
         </span>
-        <span className="rs-scramble-hint" aria-hidden="true">
-          {script === "latin" ? "hover or tap for 李嘉和" : "Leo Li in Chinese"}
-        </span>
       </button>
     </h1>
   )
