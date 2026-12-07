@@ -1,9 +1,11 @@
 // Quickview's click sounds: a key-switch feel, synthesized on the fly.
 // Pressing gives a soft "thock" (a short pitched body with a crisp
-// noise edge); letting go gives a small high tick. Nothing is downloaded,
+// noise edge); letting go gives a small high tick. A click on empty
+// space gets its own lighter "tap": a round droplet pop with a little
+// weight under it, so it reads as a different, smaller thing. Nothing is downloaded,
 // and the context only starts after the visitor presses something.
 
-export type ClickCue = "press" | "release"
+export type ClickCue = "press" | "release" | "tap"
 
 type Ctx = AudioContext
 
@@ -26,6 +28,7 @@ export function createClickSounds(
   let enabled = true
   let disposed = false
   let lastPress = -Infinity
+  let lastTap = -Infinity
 
   const setup = () => {
     if (context) return context
@@ -84,6 +87,16 @@ export function createClickSounds(
       burst(ctx, now, "bandpass", 3400 * pitch, 1.1, 0.5, 0.012)
       body(ctx, now, 260 * pitch, 120 * pitch, 0.55, 0.07)
       body(ctx, now, 1250 * pitch, 900 * pitch, 0.06, 0.03, "triangle")
+    } else if (cue === "tap") {
+      if (now - lastTap < 0.05) return
+      lastTap = now
+      const pitch = jitter(0.07, random)
+      // The droplet: a sine that rises as it fades, like a bubble popping.
+      body(ctx, now, 520 * pitch, 1150 * pitch, 0.32, 0.055)
+      // A low, soft thud underneath gives it body.
+      body(ctx, now, 150 * pitch, 85 * pitch, 0.3, 0.06)
+      // A muffled edge so the start is crisp without being sharp.
+      burst(ctx, now, "lowpass", 2400 * pitch, 0.8, 0.18, 0.01)
     } else {
       const pitch = jitter(0.04, random)
       burst(ctx, now, "highpass", 5200 * pitch, 0.7, 0.22, 0.008)

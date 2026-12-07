@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { createClickSounds, pressable, type ClickSounds as Engine } from "../effects/clickSounds"
 
 const KEY = "pf.clicks"
+const QUIET = 'input, textarea, select, [contenteditable=""], [contenteditable="true"], [data-no-click-sound], [role="scrollbar"], :disabled, [aria-disabled="true"]'
 
 const stored = () => {
   try {
@@ -12,7 +13,8 @@ const stored = () => {
 }
 
 /** Plays a key-switch click on every press of something pressable on the
- *  page, and renders the little speaker that turns it off. */
+ *  page, a lighter tap on a click anywhere else, and renders the little
+ *  speaker that turns them off. */
 export default function ClickSounds() {
   const [on, setOn] = useState(stored)
   const engine = useRef<Engine | null>(null)
@@ -25,7 +27,13 @@ export default function ClickSounds() {
     const down = (event: PointerEvent) => {
       if (event.button !== 0) return
       held = pressable(event.target)
-      if (held) sounds.play("press")
+      if (held) return sounds.play("press")
+      // Empty space, text, pictures: a lighter tap. Typing fields, the
+      // page's scrollbar and anything marked quiet stay silent.
+      const target = event.target instanceof Element ? event.target : null
+      if (!target || target.closest(QUIET)) return
+      if (event.clientX >= document.documentElement.clientWidth) return
+      sounds.play("tap")
     }
     const up = () => {
       if (held) sounds.play("release")
