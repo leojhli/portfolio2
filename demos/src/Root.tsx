@@ -1,9 +1,9 @@
 import { Composition } from "remotion"
 import Glyphs from "./Glyphs"
 import Go from "./Go"
-import Scroll from "./Scroll"
-import Stream from "./Stream"
-import Wave from "./Wave"
+import Analyzer from "./Analyzer"
+import Contour from "./Contour"
+import Spectro from "./Spectro"
 import { DURATION, FPS, H, W, type Props } from "./shared"
 
 // One short, silent, text-free loop per project, named after the project id
@@ -12,9 +12,9 @@ import { DURATION, FPS, H, W, type Props } from "./shared"
 export const DEMOS: { id: string; accent: string; component: (p: Props) => React.ReactNode }[] = [
   { id: "betago", accent: "#45ac7b", component: Go },
   { id: "video-to-ascii", accent: "#00aab8", component: Glyphs },
-  { id: "did-you-even-listen", accent: "#ce7499", component: Wave },
-  { id: "scriba", accent: "#d07e4e", component: Scroll },
-  { id: "roboflow-frame-timing", accent: "#7991df", component: Stream },
+  { id: "did-you-even-listen", accent: "#ce7499", component: Spectro },
+  { id: "scriba", accent: "#d07e4e", component: Contour },
+  { id: "roboflow-frame-timing", accent: "#7991df", component: Analyzer },
 ]
 
 export function Root() {
