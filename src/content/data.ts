@@ -103,7 +103,7 @@ const content = {
     chineseName: "李嘉和",
     intro:
       "I'm a first-year computer engineering student. I research efficient attention for Transformers, keep WATcloud's GPU cluster running, and build software for UW Reality Labs.",
-    headline: "Computer Engineering @ University of Waterloo",
+    headline: "Computer Engineering @ Waterloo",
     portrait: undefined as string | undefined,
     // A music file in public/ (for example "/music/theme.mp3") replaces the
     // generated score. Only use a recording you have the rights to publish.

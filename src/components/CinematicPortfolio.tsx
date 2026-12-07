@@ -518,7 +518,7 @@ export default function CinematicPortfolio() {
           {story.segment === 0 && (
             <>
               <p className="cine-kicker">
-                Computer engineering / University of Waterloo
+                Computer Engineering @ Waterloo
               </p>
               <h1>
                 Leo Li<span>.</span>

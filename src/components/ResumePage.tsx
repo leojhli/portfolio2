@@ -102,21 +102,19 @@ export default function ResumePage() {
       <main className="rs-main">
         <NameScramble />
         <p className="rs-lead">
-          I study{" "}
           <PreviewLink className="rs-hl rs-hl-link" style={tint(UW_GOLD)} href={c.education.programUrl} preview={c.education.programPreview}>
-            computer engineering
+            Computer Engineering
           </PreviewLink>{" "}
-          at{" "}
+          @{" "}
           <Org
             item={{
-              organization: c.education.school,
+              organization: "Waterloo",
               logo: c.education.logo,
               url: c.education.programUrl,
               accent: UW_GOLD,
               preview: c.education.programPreview,
             }}
           />
-          , and I like building things people can see and touch.
         </p>
 
         <section aria-labelledby="rs-now">
