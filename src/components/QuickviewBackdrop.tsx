@@ -1,8 +1,7 @@
+import { useQuickDark } from "../state/quickTheme"
 import { useEffect, useState } from "react"
 import Topography from "./reactbits/Topography"
 
-const darkQuery = "(prefers-color-scheme: dark)"
-const isDark = () => typeof window !== "undefined" && !!window.matchMedia?.(darkQuery).matches
 
 /**
  * Quickview's background: a contour-line landscape in the page's ink that
@@ -11,14 +10,8 @@ const isDark = () => typeof window !== "undefined" && !!window.matchMedia?.(dark
  * simply shows its plain background.
  */
 export default function QuickviewBackdrop() {
-  const [dark, setDark] = useState(isDark)
+  const dark = useQuickDark()
 
-  useEffect(() => {
-    const scheme = window.matchMedia?.(darkQuery)
-    const change = () => setDark(!!scheme?.matches)
-    scheme?.addEventListener?.("change", change)
-    return () => scheme?.removeEventListener?.("change", change)
-  }, [])
 
   // Scrolling swings the camera from a low view of the hills toward a map
   // seen from above, and the hills swell midway. Still with reduced motion.

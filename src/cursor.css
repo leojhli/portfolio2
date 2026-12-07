@@ -38,3 +38,16 @@ html[data-cursor="custom"] :is(input:not([type="checkbox"]):not([type="radio"]),
 .rs-sound[data-on="false"] .rs-sound-wave { opacity: 0; }
 .rs-sound[data-on="false"] .rs-sound-mute { opacity: 1; }
 .rs-sound path { transition: opacity .2s; }
+
+/* The light/dark switch beside the speaker (see ThemeToggle.tsx). */
+.rs-theme { align-self: center; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px 0; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--rs-muted); transition: color .2s; }
+.rs-theme:hover { color: var(--rs-fg); }
+.rs-theme svg { overflow: visible; transition: transform .5s cubic-bezier(.2, .9, .1, 1.2); }
+.rs-theme-body { transform-origin: 10px 10px; transform: scale(.7); transition: transform .4s cubic-bezier(.2, .9, .1, 1.3); }
+.rs-theme-shadow { transition: transform .45s cubic-bezier(.2, .9, .1, 1); transform: translate(8px, -8px); }
+.rs-theme-rays { transform-origin: 10px 10px; transition: transform .45s cubic-bezier(.2, .9, .1, 1.2), opacity .3s; }
+.rs-theme[data-dark="true"] svg { transform: rotate(20deg); }
+.rs-theme[data-dark="true"] .rs-theme-body { transform: scale(1); }
+.rs-theme[data-dark="true"] .rs-theme-shadow { transform: none; }
+.rs-theme[data-dark="true"] .rs-theme-rays { transform: scale(.4) rotate(45deg); opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .rs-theme svg, .rs-theme-body, .rs-theme-shadow, .rs-theme-rays { transition: none; } }
