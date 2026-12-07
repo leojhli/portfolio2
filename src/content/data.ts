@@ -13,6 +13,7 @@ export type Preview =
   | { kind: "image"; src: string; caption?: string }
   | { kind: "logo"; src: string; caption?: string }
   | { kind: "video"; src: string; poster?: string; caption?: string }
+  | { kind: "demo"; src: string; poster?: string; caption?: string }
   | { kind: "ascii"; src: string; caption?: string }
 export type Experience = {
   id: string
@@ -258,6 +259,7 @@ const content = {
         base: "/projects/demos/did-you-even-listen",
         label: "A lecture drawn as a dotted spectrogram while a pen takes notes underneath; the stretches the notes skip light up and get bracketed.",
       },
+      preview: { kind: "demo", src: "/projects/product/did-you-even-listen.mp4", poster: "/projects/product/did-you-even-listen.webp", caption: "Did You Even Listen in Obsidian" },
       video: "/projects/demos/did-you-even-listen-dark.mp4",
       poster: "/projects/demos/did-you-even-listen-dark.webp",
       mediaLabel: "A lecture drawn as a dotted spectrogram while a pen takes notes underneath; the stretches the notes skip light up and get bracketed.",
@@ -280,6 +282,7 @@ const content = {
         base: "/projects/demos/scriba",
         label: "Two pitch tracks, the speaker's and the learner's, matched point by point with dynamic time warping as the path steps through the cost grid.",
       },
+      preview: { kind: "demo", src: "/projects/product/scriba.mp4", poster: "/projects/product/scriba.webp", caption: "Scriba on a paused video" },
       video: "/projects/demos/scriba-dark.mp4",
       poster: "/projects/demos/scriba-dark.webp",
       mediaLabel: "Two pitch tracks, the speaker's and the learner's, matched point by point with dynamic time warping as the path steps through the cost grid.",
@@ -302,6 +305,7 @@ const content = {
         base: "/projects/demos/roboflow-frame-timing",
         label: "The benchmark's frame log as a logic analyzer: bursts of camera frames tied to the moment each result comes out, default buffer above and WAIT filling below.",
       },
+      preview: { kind: "demo", src: "/projects/product/roboflow-frame-timing.mp4", poster: "/projects/product/roboflow-frame-timing.webp", caption: "auto + WAIT on a bursty camera" },
       video: "/projects/demos/roboflow-frame-timing-dark.mp4",
       poster: "/projects/demos/roboflow-frame-timing-dark.webp",
       mediaLabel: "The benchmark's frame log as a logic analyzer: bursts of camera frames tied to the moment each result comes out, default buffer above and WAIT filling below.",

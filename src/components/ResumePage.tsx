@@ -194,8 +194,9 @@ export default function ResumePage() {
                 <div className="rs-entry-head">
                   <h3>
                     {item.repoUrl ? (
-                      <PreviewLink href={item.repoUrl} preview={item.preview}>
-                        {item.title} ↗
+                      <PreviewLink className="rs-org" style={tint(item.accent)} href={item.repoUrl} preview={item.preview}>
+                        <ContactIcon id="github" />
+                        {item.title}
                       </PreviewLink>
                     ) : (
                       item.title

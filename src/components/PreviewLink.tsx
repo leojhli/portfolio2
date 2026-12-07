@@ -7,12 +7,14 @@ export type PreviewSpec =
   | { kind: "image"; src: string; caption?: string }
   | { kind: "logo"; src: string; caption?: string }
   | { kind: "video"; src: string; poster?: string; caption?: string }
+  | { kind: "demo"; src: string; poster?: string; caption?: string }
   | { kind: "ascii"; src: string; caption?: string }
 
 const SIZE: Record<PreviewSpec["kind"], [number, number]> = {
   image: [248, 155],
   logo: [150, 150],
   video: [200, 280],
+  demo: [320, 200],
   ascii: [288, 162],
 }
 
@@ -97,7 +99,7 @@ export default function PreviewLink({
           <span className="pv-frame" style={{ height }}>
             {preview.kind === "image" && <img src={preview.src} alt="" width={width} height={height} />}
             {preview.kind === "logo" && <img src={preview.src} alt="" width={width} height={height} />}
-            {preview.kind === "video" && (
+            {(preview.kind === "video" || preview.kind === "demo") && (
               <video src={preview.src} poster={preview.poster} muted loop playsInline autoPlay />
             )}
             {preview.kind === "ascii" && (
