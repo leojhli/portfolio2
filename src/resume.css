@@ -462,3 +462,4 @@ a.rs-hl-link:hover { color: var(--accent); }
 }
 @media (prefers-reduced-motion: reduce) { .rs-demo-body { transition: none; } }
 @media print { .rs-demo { display: none !important; } }
+.rs-org .contact-icon { width: 14px; height: 14px; flex: none; }
