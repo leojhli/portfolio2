@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react"
 import { getContent } from "../content/data"
 import { monogramParts, monogramViewBox } from "../content/monogram"
 import ShortcutKeys from "./ShortcutKeys"
+import { onQuickTheme, quickTheme } from "../state/quickTheme"
 import { commandShortcut, openCommandMenu } from "../state/commands"
 import Logo from "./Logo"
 import "../resume.css"
@@ -90,7 +91,6 @@ function DotField() {
     const g = element?.getContext("2d")
     if (!element || !g) return
     const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-    const scheme = window.matchMedia?.("(prefers-color-scheme: dark)")
     let width = 0
     let height = 0
     let step = 8
@@ -105,7 +105,7 @@ function DotField() {
 
     const colours = () => {
       ink = getComputedStyle(element).color || ink
-      tones = scheme?.matches ? TONES.dark : TONES.light
+      tones = quickTheme() === "dark" ? TONES.dark : TONES.light
     }
 
     // Lays the two shapes out for the current size. The dots already on
@@ -285,7 +285,7 @@ function DotField() {
       element.addEventListener("pointerdown", move)
       element.addEventListener("pointerleave", leave)
     }
-    scheme?.addEventListener?.("change", recolour)
+    const stopTheme = onQuickTheme(recolour)
     return () => {
       cancelAnimationFrame(raf)
       window.clearTimeout(timer)
@@ -293,7 +293,7 @@ function DotField() {
       element.removeEventListener("pointermove", move)
       element.removeEventListener("pointerdown", move)
       element.removeEventListener("pointerleave", leave)
-      scheme?.removeEventListener?.("change", recolour)
+      stopTheme()
     }
   }, [])
 

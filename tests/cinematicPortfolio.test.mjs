@@ -496,6 +496,13 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     assert.equal(page.querySelectorAll(".rs-links a svg.contact-icon").length, 5, "every contact link has its logo")
     assert.ok(page.querySelector('.rs-top a.rs-film[href="/film"][aria-label="Watch my movie"]'), "the film is offered in the top bar")
     assert.equal(page.querySelectorAll(".rs-top .cmdk-hint kbd.cmdk-cap").length, 2, "the shortcut shows as two keycaps")
+    const themeButton = page.querySelector(".rs-top button.rs-theme")
+    assert.ok(themeButton, "the top bar has a light/dark toggle")
+    const before = themeButton.getAttribute("data-dark")
+    await act(async () => themeButton.click())
+    assert.notEqual(themeButton.getAttribute("data-dark"), before, "the toggle flips the theme")
+    assert.equal(r.w.document.documentElement.getAttribute("data-rs-theme"), before === "true" ? "light" : "dark")
+    assert.equal(r.w.localStorage.getItem("pf.theme"), before === "true" ? "light" : "dark", "the choice is remembered")
     assert.match(page.querySelector(".rs-top a.rs-pdf").getAttribute("href"), /Leo_Li_Resume\.pdf/)
   } finally {
     await r.cleanup()

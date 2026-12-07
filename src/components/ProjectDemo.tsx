@@ -1,8 +1,7 @@
+import { useQuickDark } from "../state/quickTheme"
 import { useEffect, useRef, useState } from "react"
 import type { DemoClip } from "../content/data"
 
-const darkQuery = "(prefers-color-scheme: dark)"
-const isDark = () => typeof window !== "undefined" && !!window.matchMedia?.(darkQuery).matches
 const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
 
 /**
@@ -15,18 +14,12 @@ const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: redu
 export default function ProjectDemo({ id, clip }: { id: string; clip: DemoClip }) {
   const [open, setOpen] = useState(false)
   const [near, setNear] = useState(false)
-  const [dark, setDark] = useState(isDark)
+  const dark = useQuickDark()
   const video = useRef<HTMLVideoElement>(null)
   const inView = useRef(false)
   const body = `rs-demo-${id}`
   const file = `${clip.base}-${dark ? "dark" : "light"}`
 
-  useEffect(() => {
-    const scheme = window.matchMedia?.(darkQuery)
-    const onChange = () => setDark(isDark())
-    scheme?.addEventListener?.("change", onChange)
-    return () => scheme?.removeEventListener?.("change", onChange)
-  }, [])
 
   useEffect(() => {
     const el = video.current

@@ -7,6 +7,7 @@ import NameScramble from "./NameScramble"
 import FilmReel from "./FilmReel"
 import ResumeLink from "./ResumeLink"
 import ShortcutKeys from "./ShortcutKeys"
+import ThemeToggle from "./ThemeToggle"
 import QuickviewBackdrop from "./QuickviewBackdrop"
 import QuickviewScroll from "./QuickviewScroll"
 import Rich from "./Rich"
@@ -95,6 +96,7 @@ export default function ResumePage() {
           <FilmReel />
           <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
           <ShortcutKeys />
+          <ThemeToggle />
           <ClickSounds />
         </nav>
       </header>
