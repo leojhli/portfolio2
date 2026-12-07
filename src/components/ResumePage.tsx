@@ -176,8 +176,11 @@ export default function ResumePage() {
           <div id="rs-other-work-list" className="rs-fold-body" data-open={otherOpen} inert={!otherOpen}>
             <ul className="rs-dash">
               {c.nonTechnical.map((item) => (
-                <li key={item.id} style={tint(item.accent)}>
-                  {item.role} @ <Org item={item} />
+                <li key={item.id} className="rs-dated" style={tint(item.accent)}>
+                  <span>
+                    {item.role} @ <Org item={item} />
+                  </span>
+                  <span className="rs-date">{item.dates}</span>
                 </li>
               ))}
             </ul>

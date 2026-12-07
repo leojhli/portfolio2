@@ -627,6 +627,7 @@ export default function CinematicPortfolio() {
                                 item.organization
                               )}
                             </span>
+                            {item.dates && <span className="cine-role-dates">{item.dates}</span>}
                           </p>
                         </li>
                       ))}

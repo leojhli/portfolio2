@@ -207,6 +207,8 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 .rs-fold-body > * { min-height: 0; overflow: hidden; }
 .rs-fold-body[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
 #rs-other-work-list .rs-org { margin: 2px 0; }
+.rs-dash > li.rs-dated { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+@media (max-width: 560px) { .rs-dash > li.rs-dated { flex-direction: column; gap: 2px; } }
 @media (prefers-reduced-motion: reduce) { .rs-fold-body, .rs-fold-chevron { transition: none; } }
 
 .rs-dash li::before { color: var(--accent); font-weight: 700; }
