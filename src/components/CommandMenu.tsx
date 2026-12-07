@@ -12,6 +12,8 @@ type Command = {
   keywords?: string
   /** Return a short note to show instead of closing straight away. */
   run: () => void | string | Promise<string | void>
+  /** A note to show the instant it runs, before the result is known. */
+  optimistic?: string
 }
 
 const c = getContent()
@@ -43,7 +45,15 @@ const score = (query: string, text: string) => {
  * project or profile, toggle the film's sound and Eagle Vision, or start the
  * camera ASCII mirror.
  */
-export default function CommandMenu({ mode, go }: { mode: Mode; go: (mode: Mode) => void }) {
+export default function CommandMenu({
+  mode,
+  go,
+  prefetch,
+}: {
+  mode: Mode
+  go: (mode: Mode) => void
+  prefetch?: (mode: Mode) => unknown
+}) {
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState("")
   const [active, setActive] = useState(0)
@@ -103,6 +113,7 @@ export default function CommandMenu({ mode, go }: { mode: Mode; go: (mode: Mode)
               group: "Do" as const,
               label: "Copy email address",
               hint: email,
+              optimistic: `Copied ${email}`,
               run: async () => {
                 try {
                   await navigator.clipboard.writeText(email)
@@ -201,10 +212,19 @@ export default function CommandMenu({ mode, go }: { mode: Mode; go: (mode: Mode)
     list.current?.querySelector(`[data-index="${active}"]`)?.scrollIntoView?.({ block: "nearest" })
   }, [active])
 
+  // Fetch the other mode as soon as its command is highlighted, so Enter
+  // switches without a wait.
+  const highlighted = open ? shown[active]?.id : undefined
+  useEffect(() => {
+    if (highlighted === "film" || highlighted === "quick") prefetch?.(highlighted)
+  }, [highlighted, prefetch])
+
   if (!open) return null
 
   const run = async (command: Command | undefined) => {
     if (!command) return
+    // Show the expected outcome straight away; the real result replaces it.
+    if (command.optimistic) setNote(command.optimistic)
     const result = await command.run()
     if (typeof result === "string") {
       setNote(result)

@@ -122,12 +122,14 @@ export default function AsciiMirror({ onClose }: { onClose: () => void }) {
     return () => cancelAnimationFrame(frame)
   }, [status])
 
+  // Say "copied" the moment it is pressed; take it back only if the copy fails.
   const copy = async () => {
+    setCopied(true)
+    const reset = window.setTimeout(() => setCopied(false), 1200)
     try {
       await navigator.clipboard.writeText(text.current)
-      setCopied(true)
-      window.setTimeout(() => setCopied(false), 1200)
     } catch {
+      window.clearTimeout(reset)
       setCopied(false)
     }
   }

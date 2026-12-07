@@ -42,7 +42,18 @@ export default function PreviewLink({
   // Load the picture ahead of time so the card is never empty when it opens.
   useEffect(() => {
     if (preview && (preview.kind === "image" || preview.kind === "logo")) new Image().src = preview.src
+    if (preview && (preview.kind === "video" || preview.kind === "demo") && preview.poster) new Image().src = preview.poster
   }, [preview])
+  // Clips and the ASCII renderer start loading as the pointer arrives, so the
+  // card opens already playing.
+  const warm = useRef(false)
+  const warmUp = () => {
+    if (warm.current || !preview) return
+    warm.current = true
+    if (preview.kind === "ascii") void import("./AsciiPreview")
+    else if (preview.kind === "video" || preview.kind === "demo")
+      void fetch(preview.src, { priority: "low" } as RequestInit).catch(() => {})
+  }
   const link = (
     <a
       ref={anchor}
@@ -50,10 +61,11 @@ export default function PreviewLink({
       style={style}
       href={href}
       {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+      onPointerEnter={(event) => event.pointerType === "mouse" && warmUp()}
       onMouseEnter={(event) => place(event.clientX)}
       onMouseMove={(event) => place(event.clientX)}
       onMouseLeave={() => setCard(null)}
-      onFocus={() => place()}
+      onFocus={() => (warmUp(), place())}
       onBlur={() => setCard(null)}
     >
       {children}
