@@ -494,7 +494,7 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     await act(async () => mirror.querySelector(".mirror-close").click())
     assert.equal(r.w.document.querySelector(".mirror"), null)
     assert.equal(page.querySelectorAll(".rs-links a svg.contact-icon").length, 5, "every contact link has its logo")
-    assert.ok(page.querySelector('.rs-top a.rs-film[href="/film"][aria-label="Watch the film"]'), "the film is offered in the top bar")
+    assert.ok(page.querySelector('.rs-top a.rs-film[href="/film"][aria-label="Watch my movie"]'), "the film is offered in the top bar")
     assert.equal(page.querySelectorAll(".rs-top .cmdk-hint kbd.cmdk-cap").length, 2, "the shortcut shows as two keycaps")
     assert.match(page.querySelector(".rs-top a.rs-pdf").getAttribute("href"), /Leo_Li_Resume\.pdf/)
   } finally {

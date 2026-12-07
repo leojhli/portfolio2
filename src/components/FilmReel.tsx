@@ -7,7 +7,8 @@ const RUN = 7
 
 /**
  * The way into the film from Quickview's top bar: a short strip of celluloid
- * holding real frames from it, drifting through the gate, with no words.
+ * holding real frames from it, drifting through the gate, beside a softly
+ * glowing "Watch my movie" cue whose arrow nudges toward it.
  * Pointing at it runs the projector up to speed; leaving lets it coast back
  * down. Visitors who prefer reduced motion get the strip standing still.
  */
@@ -54,7 +55,13 @@ export default function FilmReel() {
   }, [])
 
   return (
-    <a className="rs-film" href="/film" aria-label="Watch the film" data-tip="Watch the film">
+    <a className="rs-film" href="/film" aria-label="Watch my movie">
+      <span className="rs-film-cue" aria-hidden="true">
+        Watch my movie
+        <svg className="rs-film-arrow" viewBox="0 0 22 10" width="22" height="10">
+          <path d="M1 5h19M15 1l5 4-5 4" />
+        </svg>
+      </span>
       <span className="rs-reel" aria-hidden="true">
         <span className="rs-reel-strip" ref={strip} />
         <span className="rs-reel-play">
