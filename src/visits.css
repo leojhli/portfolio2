@@ -1,0 +1,9 @@
+/* Visitor count, at the far right of the top bar (VisitorCount.tsx): a small
+   live dot and the total in the name's mono face, muted like the other links. */
+.rs-visits { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+  font: 500 11px/1 "Geist Mono", monospace; letter-spacing: .02em; color: var(--rs-muted); font-variant-numeric: tabular-nums; }
+.rs-visits-dot { position: relative; width: 6px; height: 6px; border-radius: 50%; background: #45ac7b; }
+.rs-visits-dot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #45ac7b; animation: rs-visits-ping 2.4s ease-out infinite; }
+@keyframes rs-visits-ping { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+@media (max-width: 560px) { .rs-visits { display: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-visits-dot::after { animation: none; opacity: 0; } }
