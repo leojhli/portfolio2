@@ -7,8 +7,8 @@ const RUN = 7
 
 /**
  * The way into the film from Quickview's top bar: a short strip of celluloid
- * holding real frames from it, drifting through the gate, beside a softly
- * glowing "Watch my movie" cue whose arrow nudges toward it.
+ * holding real frames from it, drifting through the gate, beside a plain
+ * "Watch my movie" cue whose arrow nudges toward it.
  * Pointing at it runs the projector up to speed; leaving lets it coast back
  * down. Visitors who prefer reduced motion get the strip standing still.
  */
