@@ -16,6 +16,7 @@ import ContactIcon from "./ContactIcon"
 import PreviewLink from "./PreviewLink"
 import ProjectDemo from "./ProjectDemo"
 import ClickSounds from "./ClickSounds"
+import VisitorCount from "./VisitorCount"
 import Cursor from "./Cursor"
 import "../resume.css"
 import "../cursor.css"
@@ -99,6 +100,7 @@ export default function ResumePage() {
           <ShortcutKeys />
           <ThemeToggle />
           <ClickSounds />
+          <VisitorCount />
         </nav>
       </header>
 

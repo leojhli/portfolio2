@@ -13,6 +13,7 @@ import { usePrefs } from "../state/preferences"
 import Logo from "./Logo"
 import AsciiPreview from "./AsciiPreview"
 import ShortcutKeys from "./ShortcutKeys"
+import VisitorCount from "./VisitorCount"
 import { openAsciiMirror } from "../state/commands"
 import ContactIcon from "./ContactIcon"
 import { createCloisterAudio, type CloisterAudio } from "../effects/cloisterAudio"
@@ -459,6 +460,7 @@ export default function CinematicPortfolio() {
           </span>
           <span className="cine-sound-label">{sound ? "Sound on" : "Sound off"}</span>
         </button>
+        <VisitorCount className="rs-visits cine-visits" />
       </header>
       <div
         className="cine-gate"

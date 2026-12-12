@@ -339,3 +339,7 @@
 .cine-header .cmdk-hint { align-self: center; color: #b8b8b5; }
 .cine-try { margin-top: 10px; padding: 6px 12px; border: 1px solid #5a5a57; border-radius: 999px; background: rgb(5 5 5 / 42%); color: #e6e6e2; font: 11px/1.4 "Geist Mono", monospace; letter-spacing: .04em; cursor: pointer; }
 .cine-try:hover, .cine-try:focus-visible { border-color: #f5f5f2; color: #fff; }
+
+/* Visitor count in the film's top bar, in the same glass pill as its buttons. */
+.cine-visits { min-height: 44px; padding: 0 12px; border-radius: 6px; background: rgb(5 5 5 / 42%); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); color: #b8b8b5; }
+@media (max-width: 800px) { .cine-visits { display: none; } }
