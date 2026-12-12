@@ -17,6 +17,7 @@ import { openAsciiMirror } from "../state/commands"
 import ContactIcon from "./ContactIcon"
 import { createCloisterAudio, type CloisterAudio } from "../effects/cloisterAudio"
 import "../cinematic.css"
+import DemoVideo from "./DemoVideo"
 
 export type CinematicPhase = "loading" | "playing" | "paused" | "reading" | "aerial" | "fallback"
 
@@ -684,6 +685,14 @@ export default function CinematicPortfolio() {
                           >
                             View source ↗
                           </a>
+                        )}
+                        {item.demoVideo && (
+                          <DemoVideo
+                            className="cine-demo-link"
+                            video={item.demoVideo}
+                            title={item.title}
+                            label="Watch the demo ▶"
+                          />
                         )}
                         {item.liveUrl && (
                           <a

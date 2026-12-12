@@ -1,5 +1,6 @@
 import { Decrypt } from "./TextFx"
 import { openAsciiMirror } from "../state/commands"
+import DemoVideo from "./DemoVideo"
 import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
@@ -221,6 +222,7 @@ export default function ResumePage() {
                     Try it live on your camera →
                   </button>
                 )}
+                {item.demoVideo && <DemoVideo className="rs-try" video={item.demoVideo} title={item.title} />}
                 {item.demoClip && <ProjectDemo id={item.id} clip={item.demoClip} />}
               </li>
             ))}

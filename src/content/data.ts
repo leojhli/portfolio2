@@ -41,6 +41,11 @@ export type DemoClip = {
   /** What the loop shows, for screen readers. */
   label: string
 }
+/** A full demo video with sound, opened from a button (loaded only on open). */
+export type DemoVideo = {
+  src: string
+  poster?: string
+}
 export type Project = {
   id: string
   landmark?: Landmark
@@ -62,6 +67,7 @@ export type Project = {
   repoUrl?: string
   liveUrl?: string
   demoClip?: DemoClip
+  demoVideo?: DemoVideo
 }
 export type Book = {
   id: string
@@ -300,6 +306,7 @@ const content = {
         "Developed shadowing feedback that scores pronunciation word by word and compares intonation using YIN pitch tracking and DTW-aligned pitch curves in under 250 ms per take; validated with 119 unit tests.",
       ],
       repoUrl: "https://github.com/leojhli/Scriba",
+      demoVideo: { src: "/projects/scriba-demo.mp4", poster: "/projects/scriba-demo.jpg" },
     },
     {
       id: "roboflow-frame-timing",
