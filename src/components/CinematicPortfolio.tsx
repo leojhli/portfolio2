@@ -644,7 +644,10 @@ export default function CinematicPortfolio() {
                 <ol className="cine-entry-list cine-project-list">
                   {projects.map((item) => (
                     <li key={item.id}>
-                      <h3>{item.title}</h3>
+                      <h3>
+                        {item.title}
+                        {item.event && <span className="cine-project-event">{item.event}</span>}
+                      </h3>
                       {isFilled(item.summary) && <p>{item.summary}</p>}
                       {item.image && (
                         <img src={item.image} alt="" loading="lazy" />

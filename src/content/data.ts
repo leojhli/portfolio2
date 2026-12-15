@@ -68,6 +68,8 @@ export type Project = {
   liveUrl?: string
   demoClip?: DemoClip
   demoVideo?: DemoVideo
+  /** Hackathon or event the project was built at, shown as a small tag by the title. */
+  event?: string
 }
 export type Book = {
   id: string
@@ -273,6 +275,7 @@ const content = {
       mediaLabel: "A lecture drawn as a dotted spectrogram while a pen takes notes underneath; the stretches the notes skip light up and get bracketed.",
       landmark: "rocket",
       title: "Did You Even Listen",
+      event: "Eurehacks",
       accent: "#ce7499",
       summary:
         "An Obsidian plugin that records a lecture, transcribes it live with Groq Whisper, and compares your notes against AI-generated ones. It points out what is missing, incorrect, vague, or wordy through Socratic questions and quizzes, without handing over the answers.",
@@ -296,6 +299,7 @@ const content = {
       mediaLabel: "Two pitch tracks, the speaker's and the learner's, matched point by point with dynamic time warping as the path steps through the cost grid.",
       landmark: "windmill",
       title: "Scriba",
+      event: "YC Hackathon",
       accent: "#d07e4e",
       summary:
         "A Chrome extension and Wasp app that turn any YouTube video in the language you're learning into study material. Pause and a hand-sketched scroll slides in with a Claude translation, grammar and slang notes, an isolated dialogue clip and a voiced summary. Every paused line becomes a flashcard with shadowing practice.",
