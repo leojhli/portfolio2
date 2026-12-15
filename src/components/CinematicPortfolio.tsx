@@ -646,7 +646,7 @@ export default function CinematicPortfolio() {
                     <li key={item.id}>
                       <h3>
                         {item.title}
-                        {item.event && <span className="cine-project-event">{item.event}</span>}
+                        {item.event && <span className="cine-project-event">Built @ {item.event}</span>}
                       </h3>
                       {isFilled(item.summary) && <p>{item.summary}</p>}
                       {item.image && (

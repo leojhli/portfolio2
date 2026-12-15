@@ -275,7 +275,7 @@ const content = {
       mediaLabel: "A lecture drawn as a dotted spectrogram while a pen takes notes underneath; the stretches the notes skip light up and get bracketed.",
       landmark: "rocket",
       title: "Did You Even Listen",
-      event: "Eurehacks",
+      event: "EurekaHacks",
       accent: "#ce7499",
       summary:
         "An Obsidian plugin that records a lecture, transcribes it live with Groq Whisper, and compares your notes against AI-generated ones. It points out what is missing, incorrect, vague, or wordy through Socratic questions and quizzes, without handing over the answers.",
