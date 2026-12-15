@@ -209,7 +209,7 @@ export default function ResumePage() {
                     ) : (
                       item.title
                     )}
-                    {item.event && <span className="rs-event">{item.event}</span>}
+                    {item.event && <span className="rs-event">Built @ {item.event}</span>}
                   </h3>
                   <span className="rs-date rs-tech">
                     {item.technologies.join(" · ")}
