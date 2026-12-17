@@ -90,12 +90,12 @@ export default function ResumePage() {
         <i />
       </div>
       <QuickviewScroll />
-      <header className="rs-top">
+      <header className="rs-top rs-quickbar">
         <a className="rs-brand" href="/" aria-label="Leo Li, home">
           <Logo />
         </a>
-        <nav aria-label="Modes">
-          <FilmReel />
+        <FilmReel />
+        <nav aria-label="Résumé and preferences">
           <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
           <ShortcutKeys />
           <ThemeToggle />

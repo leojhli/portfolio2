@@ -7,15 +7,16 @@
 @import './electric.css';
 
 @font-face {
-  font-family: 'Commissioner';
-  src: url('/fonts/commissioner-latin.woff2') format('woff2');
+  font-family: 'Hanken Grotesk';
+  src: url('/fonts/hanken-grotesk-latin-ext.woff2') format('woff2');
   font-weight: 300 800;
   font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
-  font-family: 'Spline Sans Mono';
-  src: url('/fonts/spline-sans-mono-latin.woff2') format('woff2');
-  font-weight: 400 600;
+  font-family: 'Hanken Grotesk';
+  src: url('/fonts/hanken-grotesk-latin.woff2') format('woff2');
+  font-weight: 300 800;
   font-display: swap;
 }
 /* The ASCII drawings are spaced to Geist Mono's original character width. */
@@ -53,14 +54,14 @@
   --color-v1: var(--c-v1); --color-v2: var(--c-v2); --color-v3: var(--c-v3);
   --color-on-v1: var(--c-on-v1); --color-on-v2: var(--c-on-v2); --color-on-v3: var(--c-on-v3);
   --color-ink: var(--c-ink); --color-on-ink: var(--c-on-ink); --color-paper: var(--c-paper); --color-on-paper: var(--c-on-paper);
-  --font-sans: 'Commissioner', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'Hanken Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'Geist Mono', 'Noto Sans SC', 'PingFang SC', ui-monospace, monospace;
   --font-display: var(--font-sans);
 }
 
 /* Ink before preferences hydrate. */
 :root {
-  --font-label: 'Spline Sans Mono', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-monospace, monospace;
+  --font-label: var(--font-mono);
   color-scheme: dark;
   --c-bg: #0b0b0c;
   --c-surface: #161a21;
@@ -114,8 +115,7 @@
     background-color: color-mix(in srgb, var(--c-fg) 50%, transparent);
   }
   body {
-    font-family: var(--font-sans); font-weight: 365; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip;
-    font-variation-settings: "FLAR" 20;
+    font-family: var(--font-sans); font-weight: 300; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip;
     background-image: none;
   }
   html[data-mode='ascii'] body {
@@ -126,10 +126,8 @@
   ::selection { background: var(--c-accent-fill); color: var(--c-on-accent-fill); }
 }
 
-/* Bring out Commissioner's flared terminals in titles. */
 :is(h1, h2, h3, h4) {
   font-family: var(--font-sans); font-weight: 400; letter-spacing: 0;
-  font-variation-settings: "FLAR" 68, "VOLM" 25;
 }
 
 /* The monogram inherits every palette, including both light and dark surfaces. */
