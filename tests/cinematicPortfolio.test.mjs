@@ -189,12 +189,23 @@ test("late scene readiness preserves direct chapter navigation and keeps portfol
     await act(async () => f.props().onComplete(2))
     assert.equal(f.phase(), "reading")
     assert.equal(f.w.document.activeElement.id, "cine-contact-heading")
-    assert.match(f.w.document.querySelector(".cine-continue").textContent, /to explore/)
+    assert.match(f.w.document.querySelector(".cine-continue").textContent, /Click anywhere to continue/)
     assert.equal(f.w.document.querySelector(".cine-reading #beyond"), null, "no swimming story chapter")
+    let copied
+    Object.defineProperty(f.w.navigator, "clipboard", {
+      value: { writeText: async address => { copied = address } },
+    })
+    await f.click('.cine-contact-list button')
+    assert.equal(copied, "l734li@uwaterloo.ca")
+    assert.equal(f.phase(), "reading")
+    assert.equal(f.w.document.querySelector(".cine-contact-list [role=status]").textContent, "Copied")
+    const selection = f.w.getSelection()
+    selection.selectAllChildren(f.w.document.querySelector("#cine-contact-heading"))
     await f.click("#cine-contact-heading")
-    assert.equal(f.phase(), "reading", "clicking the text does not advance the film")
-    await f.click("[data-controlled-scene]")
-    assert.equal(f.phase(), "playing", "clicking the drawing continues the film")
+    assert.equal(f.phase(), "reading", "selecting text does not skip the chapter")
+    selection.removeAllRanges()
+    await f.click("#cine-contact-heading")
+    assert.equal(f.phase(), "playing", "clicking a heading continues the film")
     assert.equal(f.props().segment, 3)
   } finally {
     await f.cleanup()
@@ -324,6 +335,7 @@ test("the removed About chapter is gone, and failed graphics keep all content na
     assert.match(f.w.document.querySelector(".cine-still").alt, /cloister/)
     await f.click('.cine-chapters a[href="#contact"]')
     assert.equal(f.phase(), "fallback")
+    assert.match(f.w.document.querySelector(".cine-continue").textContent, /Click anywhere to continue/)
     assert.deepEqual(
       [...f.w.document.querySelectorAll(".cine-contact-list a")].map(
         (a) => a.getAttribute("href"),

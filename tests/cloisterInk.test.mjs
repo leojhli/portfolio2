@@ -88,3 +88,15 @@ test("camera shutter length is independent of frame rate and invalid frame times
     assert.equal(f.calls.at(-1).shutter, 0)
   }
 })
+
+test("the film can resolve a paused image without exposure changes or a depth texture", async t => {
+  const f = await fixture(t)
+  const frame = { motionBlur: .8, deltaSeconds: 1 / 60, reset: true, matchExposure: true }
+  f.ink.render(f.scene, f.camera, 0, frame)
+  f.ink.render(f.scene, f.camera, 0, { ...frame, motionBlur: 0 })
+  const [moving, still] = [...f.targets]
+  assert.equal(still.texture.colorSpace, moving.texture.colorSpace)
+  assert.equal(still.samples, moving.samples)
+  assert.equal(still.depthTexture, null)
+  assert.equal(f.calls.at(-1).shutter, 0)
+})

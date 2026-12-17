@@ -47,6 +47,13 @@ test("the silhouette follows skinning and morphs, keeps the interior black, and 
   assert.equal(mesh.material.vertexColors, false)
   assert.equal(mesh.material.depthWrite, true)
   assert.equal(hull.material.color.getHexString(), CLOISTER_INK.slice(1))
+  const ink = hull.material.color
+  assert.equal(ink.r, ink.g)
+  assert.equal(ink.g, ink.b)
+  silhouette.setVision(1)
+  assert.ok(ink.r > ink.g && ink.g > ink.b)
+  silhouette.setVision(0)
+  assert.equal(ink.getHexString(), CLOISTER_INK.slice(1))
   assert.equal(hull.material.side, THREE.BackSide)
   assert.equal(hull.skeleton, skeleton)
   assert.equal(hull.morphTargetInfluences, mesh.morphTargetInfluences)

@@ -49,6 +49,8 @@ export async function loadCloisterEnvironment(
     dispose()
     signal.throwIfAborted()
   }
+  const focus = { value: 3 }
+  const aerial = { value: 0 }
   root.traverse((object) => {
     const mesh = object as THREE.Mesh
     if (!mesh.isMesh) return
@@ -65,13 +67,36 @@ export async function loadCloisterEnvironment(
       material.transparent = true
       material.depthWrite = false
       material.onBeforeCompile = (shader) => {
-        shader.vertexShader = "varying float cloisterDepth;\n" + shader.vertexShader.replace(
+        shader.uniforms.subjectDepth = focus
+        shader.uniforms.aerial = aerial
+        const varyings = "varying vec3 viewPoint;\n"
+        shader.vertexShader = varyings + shader.vertexShader.replace(
           "#include <project_vertex>",
-          "#include <project_vertex>\ncloisterDepth = -mvPosition.z;",
+          `#include <project_vertex>
+           viewPoint = mvPosition.xyz;`,
         )
-        shader.fragmentShader = "varying float cloisterDepth;\n" + shader.fragmentShader.replace(
+        shader.fragmentShader = varyings + `
+          uniform float subjectDepth;
+          uniform float aerial;
+        ` + shader.fragmentShader.replace(
           "#include <alphatest_fragment>",
-          "diffuseColor.a *= smoothstep(0.8, 2.0, cloisterDepth);\n#include <alphatest_fragment>",
+          `
+          float depth = max(.01, -viewPoint.z);
+          // The hedge passes close to the lens. Clear a tall aperture
+          // through its strokes, including the outstretched boot, while
+          // retaining the fast parallax at the sides of the frame.
+          float ahead = 1.0 - smoothstep(subjectDepth, subjectDepth + .56, depth);
+          vec2 sight = viewPoint.xy / depth;
+          float aperture = 1.0 - smoothstep(.31, .64, length(sight * vec2(1., .58)));
+          float centre = 1.0 - smoothstep(.14, .48, length(sight));
+          float separation = 1.0 - mix(.50 * centre, aperture, ahead);
+          float fade = smoothstep(.85, 2.35, depth) * separation;
+          diffuseColor.a *= mix(fade, 1.0, aerial);
+          // Fade distant strokes with depth. Keep the stone unlit and
+          // the ink neutral as the camera travels through the arcade.
+          float chalk = mix(.64, .21, smoothstep(3., 24., depth));
+          diffuseColor.rgb *= mix(chalk, 1., aerial);
+          #include <alphatest_fragment>`,
         )
       }
       material.customProgramCacheKey = () => "cloister-ink-near-fade"
@@ -80,5 +105,11 @@ export async function loadCloisterEnvironment(
   parent.add(root)
   root.updateMatrixWorld(true)
   const bounds = new THREE.Box3().setFromObject(root)
-  return { root, bounds, dispose }
+  return {
+    root, bounds, dispose,
+    setFocus(distance: number, progress: number) {
+      focus.value = distance
+      aerial.value = THREE.MathUtils.smoothstep(progress, 0, .65)
+    },
+  }
 }

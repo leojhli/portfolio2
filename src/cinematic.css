@@ -57,7 +57,8 @@
 .cine-loading .cine-text-button { margin-top: 16px; font-size: 11px; }
 .cine-loading-runner { display: block; width: 140px; height: 150px; margin: 0 auto 10px; }
 .cine-loading-runner img { width: 100%; height: 100%; object-fit: contain; }
-.cine-reading { position: absolute; top: 17vh; bottom: 110px; left: 7.2vw; width: min(560px, 43vw); overflow: auto; overscroll-behavior: contain; padding: 0 22px 24px 0; scrollbar-width: thin; scrollbar-color: #555 transparent; }
+.cine-reading { position: absolute; top: 17vh; bottom: 110px; left: 7.2vw; width: min(560px, 43vw); overflow: auto; overscroll-behavior: contain; padding: 0 22px 24px 0; scrollbar-width: none; }
+.cine-reading::-webkit-scrollbar { display: none; }
 .cine-reading[hidden], .cine-reading section[hidden] { display: none; }
 .cine-reading section:not([hidden]) { animation: cine-section-cut 150ms ease-out both; }
 .cine-reading .cine-chapter-number { display: flex; align-items: center; gap: 10px; font: 10px/1.2 "Geist Mono", monospace; letter-spacing: .12em; color: #d6d6d6; }
@@ -101,10 +102,6 @@
 .cine-fold-content .book-jacket { width: 108px; }
 .cine-fold-content .book-caption { max-width: 108px; }
 .cine-fold-content .book-display { width: 108px; }
-.cine-contact-list { list-style: none; padding: 0; margin: 30px 0; }
-.cine-contact-list li { border-bottom: 1px solid #ffffff26; }
-.cine-contact-list a { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 20px; font-size: 21px; text-decoration: none; }
-.cine-contact-list a:hover { color: #fff; }
 .cine-footer { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 17px 3.4vw 22px; z-index: 5; }
 .cine-sequence-label { display: flex; align-items: center; gap: 10px; color: #a7a7a2; font: 10px/1.5 "Geist Mono", monospace; }
 .cine-film-controls { margin-left: auto; display: flex; align-items: center; gap: 22px; }
@@ -167,8 +164,6 @@
 @media (max-height: 520px) {
   .cine-letterbox::before, .cine-letterbox::after { height: 43px; }
   .cine-reading h2 { font-size: 38px; margin: 8px 0 18px; }
-  .cine-reading .cine-contact-list { margin: 14px 0; }
-  .cine-reading .cine-contact-list a { min-height: 46px; }
   .cine-header { padding-block: 8px; }
   .cine-reading { top: 60px; bottom: 57px; }
   .cine-footer { padding-block: 4px; }
@@ -209,28 +204,19 @@
 
 /* Keep type legible where it crosses the drawing. */
 .cine-introduction::before { content: ""; position: absolute; inset: -70px -160px -90px -7.2vw; z-index: -1; background: radial-gradient(ellipse at 35% 55%, #000c, #0008 45%, transparent 72%); }
-.cine-contact-list { margin-bottom: 0; }
-.cine-contact-list a > span { transition: transform .2s; }
-.cine-contact-list a:hover > span { transform: translate(3px, -3px); }
 @media (max-width: 800px) {
   .cine-portfolio[data-reading="true"] .cine-vignette { background: linear-gradient(180deg, #000e, #000d 55%, #000b 78%, #000d); }
 }
 
-/* The one way forward: a fixed prompt, and a click anywhere on the drawing. */
+/* The one way forward: a fixed prompt, and a click anywhere outside the controls. */
 .cine-portfolio[data-reading="true"] { cursor: pointer; }
-.cine-portfolio[data-reading="true"] :is(main, header, footer, aside) { cursor: auto; }
+.cine-portfolio[data-reading="true"] aside { cursor: auto; }
 .cine-continue { display: inline-flex; align-items: center; gap: 16px; min-height: 44px; padding: 0; border: 0; background: transparent; color: #f5f5f2; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
-.cine-continue-tap { display: none; }
 .cine-continue-arrow { font-size: 20px; letter-spacing: 0; animation: cine-nudge 1.6s ease-in-out infinite; }
 .cine-continue:hover .cine-continue-arrow { animation-play-state: paused; transform: translateX(6px); }
 @keyframes cine-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
-@media (hover: none) and (pointer: coarse) {
-  .cine-continue-click { display: none; }
-  .cine-continue-tap { display: inline; }
-}
 @media (max-width: 800px) {
-  .cine-continue { font-size: 10px; gap: 10px; letter-spacing: .1em; }
-  .cine-continue-long { display: none; }
+  .cine-continue { font-size: 10px; gap: 10px; letter-spacing: .1em; max-width: 16em; line-height: 1.5; text-align: left; text-wrap: balance; }
 }
 
 /* Loading screen: a black curtain that lifts when the visitor enters. */
@@ -331,12 +317,116 @@
 .cine-gate .cine-loading-mark .surname-mark { width: 74px; height: 96px; }
 .cine-gate .cine-loading-mark .surname-mark path[data-part] { fill: currentColor; filter: none; }
 
-/* Film contact list: a small logo before each name. */
-.cine-contact-name { display: inline-flex; align-items: center; gap: 14px; }
-.cine-contact-list .contact-icon { width: 20px; height: 20px; color: #f5f5f2; opacity: .85; --icon-cut: #000; }
-.cine-contact-list a:hover .contact-icon { opacity: 1; }
-.cine-portfolio[data-vision="true"] .cine-contact-list .contact-icon { color: var(--vision-gold); }
+/* The last frame stays open beside the address, or between links in portrait. */
+.cine-portfolio[data-chapter="contact"] .cine-vignette {
+  background: linear-gradient(90deg, #000 2%, #000f 26%, #000d 42%, transparent 64%),
+    linear-gradient(180deg, #000b, transparent 34%, transparent 68%, #000d);
+}
+.cine-portfolio[data-chapter="contact"] .cine-reading {
+  display: flex;
+  flex-direction: column;
+  padding: 8px;
+  margin-left: -8px;
+  width: min(470px, 39vw);
+}
+.cine-reading #contact { margin-block: auto; }
+.cine-reading #contact h2 { margin: 20px 0 12px -.045em; font-size: clamp(60px, 7.2vw, 110px); line-height: 1; letter-spacing: -.072em; }
+.cine-contact-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(20px, 3vw, 48px);
+  padding: 0;
+  list-style: none;
+}
+.cine-contact-list li { border-top: 1px solid #ffffff38; }
+.cine-contact-list a {
+  display: flex;
+  align-items: center;
+  min-height: clamp(48px, 6.8vh, 64px);
+  gap: 12px;
+  font-size: 17px;
+  text-decoration: none;
+  color: #dadad7;
+  transition: color .2s;
+}
+.cine-contact-list a > span { margin-left: auto; color: #999; transition: transform .2s, color .2s; }
+.cine-contact-list .contact-icon { width: 16px; height: 16px; --icon-cut: #000; }
+.cine-contact-list [data-contact="email"] {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: clamp(26px, 5.5vh, 64px);
+  border: 0;
+}
+.cine-contact-list [data-contact="email"] a {
+  font-size: clamp(21px, 2vw, 29px);
+  letter-spacing: -.035em;
+  min-height: 44px;
+  text-underline-offset: .22em;
+}
+.cine-contact-list button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #aaa;
+  background: none;
+  border: none;
+}
+.cine-contact-list button span {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  white-space: nowrap;
+  font: 11px "Geist Mono", monospace;
+}
+.cine-contact-list [data-contact="resume"] { grid-column: 1 / -1; }
+.cine-contact-list small { color: #aaa; font: 10px "Geist Mono", monospace; letter-spacing: .12em; }
+.cine-contact-list :is(a, button):hover { color: #fff; }
+.cine-contact-list [data-contact="email"] a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+.cine-contact-list a:hover > span { color: inherit; transform: translate(2px, -2px); }
+@media (max-width: 800px) {
+  .cine-portfolio[data-chapter="contact"] .cine-reading { width: min(450px, 89vw); }
+  .cine-reading #contact h2 { font-size: clamp(54px, 14vw, 76px); margin-block: 14px 4px; }
+  .cine-contact-list a { font-size: 16px; min-height: 48px; gap: 9px; }
+}
+@media (max-width: 800px) and (orientation: portrait) {
+  .cine-portfolio[data-chapter="contact"] .cine-vignette {
+    background: linear-gradient(#000e, #000e 26%, #0003 42%, #0002 55%, #000e 69%, #000 92%);
+  }
+  .cine-reading #contact { margin-block: 0; flex: 1; display: flex; flex-direction: column; }
+  .cine-reading #contact[hidden] { display: none; }
+  .cine-contact-list { flex: 1; grid-template-rows: 1fr auto auto auto; }
+  .cine-contact-list [data-contact="email"] { align-self: start; }
+}
+@media (max-height: 520px) {
+  .cine-reading #contact h2 { font-size: 41px; margin-block: 6px 0; }
+  .cine-contact-list [data-contact="email"] { margin-bottom: 18px; }
+  .cine-contact-list a { min-height: 42px; }
+}
 .cine-header .cmdk-hint { align-self: center; color: #b8b8b5; }
+@media (max-width: 450px) {
+  .cine-header .cmdk-hint { display: none; }
+  .cine-mode-link { white-space: nowrap; }
+}
+@media (max-width: 365px) {
+  .cine-header { padding-inline: 8px; gap: 3px; }
+  .cine-header .cine-chapters { padding-inline: 4px; }
+  .cine-footer { padding-inline: 12px; }
+  .cine-continue { font-size: 9px; letter-spacing: .06em; gap: 5px; max-width: 13em; }
+  .cine-film-controls { flex-shrink: 0; }
+}
+@media (max-width: 800px) and (max-height: 730px) and (orientation: portrait) {
+  .cine-portfolio[data-chapter="contact"] .cine-reading { top: 72px; bottom: 72px; }
+  .cine-reading #contact h2 { font-size: 44px; margin-block: 8px 0; }
+  .cine-contact-list a { min-height: 44px; }
+  .cine-contact-list [data-contact="email"] a { font-size: 19px; }
+  .cine-portfolio[data-chapter="contact"] .cine-vignette {
+    background: linear-gradient(#000f, #000e 30%, #0003 42%, #0006 52%, #000e 64%, #000 94%);
+  }
+}
 .cine-try { margin-top: 10px; padding: 6px 12px; border: 1px solid #5a5a57; border-radius: 999px; background: rgb(5 5 5 / 42%); color: #e6e6e2; font: 11px/1.4 "Geist Mono", monospace; letter-spacing: .04em; cursor: pointer; }
 .cine-try:hover, .cine-try:focus-visible { border-color: #f5f5f2; color: #fff; }
 

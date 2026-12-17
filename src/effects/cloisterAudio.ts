@@ -1,10 +1,8 @@
-/**
- * Sound for the cloister film: a quiet generated score, and the two short cues
- * that mark the film stopping at a chapter and starting again.
- *
- * Pass `src` to play a music file in place of the generated score. Nothing
- * makes sound until `unlock()` runs inside a user gesture.
- */
+import { createScore, fetchScore, type ScoreFiles } from "./cloisterScore"
+import { createFoley, type SceneSound } from "./cloisterFoley"
+
+/** The film score, wind and contact cues all share the same output limiter.
+ * Nothing makes sound until unlock() runs inside a user gesture. */
 export type CloisterAudio = ReturnType<typeof createCloisterAudio>
 
 const midi = (note: number) => 440 * 2 ** ((note - 69) / 12)
@@ -19,7 +17,7 @@ const BELLS = [69, 72, 74, 76, 79, 81, 84]
 const BAR = 9
 
 export function createCloisterAudio(
-  src?: string,
+  src?: string | ScoreFiles,
   factory: (() => AudioContext) | undefined = typeof AudioContext === "undefined"
     ? undefined
     : () => new AudioContext(),
@@ -31,6 +29,16 @@ export function createCloisterAudio(
   let air = .28
   let noise: AudioBuffer | undefined
   let element: HTMLAudioElement | undefined
+  const cancel = new AbortController()
+  const recording = typeof src === "object" && factory
+    ? fetchScore(src, cancel.signal).catch(() => undefined)
+    : undefined
+  let score: ReturnType<typeof createScore> | undefined
+  const effects = typeof src === "object" && factory
+    ? fetch(src.foley, { signal: cancel.signal }).then(r => r.ok ? r.arrayBuffer() : undefined).catch(() => undefined)
+    : undefined
+  let foley: ReturnType<typeof createFoley> | undefined
+  let useSynth = !src
   let enabled = true,
     reading = false,
     sensing = false,
@@ -109,7 +117,27 @@ export function createCloisterAudio(
     wind.connect(master)
     gust.start()
     sway.start()
-    if (src && typeof Audio !== "undefined") {
+    void effects?.then(async bytes => {
+      if (disposed || !bytes) return
+      const audio = await c.decodeAudioData(bytes)
+      if (disposed) return
+      foley = createFoley(c, master, audio)
+      wind?.gain.setTargetAtTime(0, c.currentTime, .05)
+    }).catch(() => {
+      // The generated wind and contact cues remain available offline.
+    })
+    if (recording) {
+      void recording.then(async files => {
+        if (disposed) return
+        if (!files) throw new Error("Score unavailable")
+        const [action, bed] = await Promise.all(files.map(data => c.decodeAudioData(data)))
+        if (!disposed) score = createScore(c, music, action, bed)
+      }).catch(() => {
+        if (disposed) return
+        useSynth = true
+        apply()
+      })
+    } else if (typeof src === "string" && typeof Audio !== "undefined") {
       element = new Audio(src)
       element.loop = true
       element.preload = "auto"
@@ -170,7 +198,7 @@ export function createCloisterAudio(
   }
 
   function schedule() {
-    if (!context || element) return
+    if (!context || !useSynth) return
     const now = context.currentTime
     if (nextBar < now) nextBar = now + .1
     while (nextBar < now + 2.5) {
@@ -185,9 +213,9 @@ export function createCloisterAudio(
   }
 
   function breathe() {
-    if (!context || !wind || !windBand) return
+    if (!context || !wind || !windBand || foley) return
     const level = reading ? .16 : air
-    wind.gain.setTargetAtTime(.02 + .13 * level, context.currentTime, .35)
+    wind.gain.setTargetAtTime(.012 + .085 * level, context.currentTime, .35)
     windBand.frequency.setTargetAtTime(340 + 620 * level, context.currentTime, .5)
   }
 
@@ -247,17 +275,17 @@ export function createCloisterAudio(
   function apply() {
     if (!context) return
     const now = context.currentTime
-    master.gain.setTargetAtTime(enabled ? .85 : 0, now, enabled ? .5 : .08)
+    master.gain.setTargetAtTime(enabled ? .85 : 0, now, enabled ? .045 : .08)
     // While the film is stopped the score sits back, as if heard through a wall.
     // A recorded track is softened less, since most of a visit is spent reading.
-    const open = reading ? (element ? 3400 : 1100) : 16000
+    const open = reading ? (useSynth ? 1100 : 3400) : 16000
     tone.frequency.setTargetAtTime(sensing ? Math.min(open, 900) : open, now, sensing ? .08 : .25)
-    music.gain.setTargetAtTime(reading ? .38 : .55, now, .3)
+    music.gain.setTargetAtTime(reading ? .31 : .48, now, .3)
     breathe()
     if (enabled) {
       void context.resume().catch(() => {})
       if (element) void element.play().catch(() => {})
-      else if (!timer) {
+      else if (useSynth && !timer) {
         schedule()
         timer = window.setInterval(schedule, 1000)
       }
@@ -323,22 +351,22 @@ export function createCloisterAudio(
     /** The film is either moving or stopped at a chapter. */
     setReading(next: boolean) {
       reading = next
+      if (reading) score?.hold()
+      if (reading) foley?.hold()
       apply()
     },
     /** Sounds that follow the runner: steps, the vault, the jump, the wind. */
-    scene(
-      event:
-        | { kind: "step" | "vault" | "mount" | "takeoff" }
-        | { kind: "land"; weight: number }
-        | { kind: "air"; level: number },
-    ) {
+    scene(event: SceneSound) {
       if (event.kind === "air") {
+        if (!reading) score?.follow(event.screenTime)
+        if (!reading) foley?.move(event)
         if (Math.abs(event.level - air) < .02) return
         air = event.level
         breathe()
         return
       }
       if (!context || !enabled || !noise || context.state !== "running") return
+      if (foley) return foley.contact(event)
       const at = context.currentTime + .005
       if (event.kind === "step") footstep(at)
       else if (event.kind === "vault") {
@@ -387,22 +415,24 @@ export function createCloisterAudio(
       const osc = c.createOscillator()
       osc.type = "sine"
       const body = c.createGain()
+      // Start the tone with its envelope. Starting early would play the
+      // oscillator's default pitch at full gain before each chapter.
+      const start = stop ? at + .05 : at
+      body.gain.setValueAtTime(0, start)
       if (stop) {
-        osc.frequency.setValueAtTime(150, at + .05)
+        osc.frequency.setValueAtTime(150, start)
         osc.frequency.exponentialRampToValueAtTime(48, at + .4)
-        body.gain.setValueAtTime(0, at + .05)
         body.gain.linearRampToValueAtTime(.11, at + .08)
         body.gain.exponentialRampToValueAtTime(.001, at + .5)
       } else {
         osc.frequency.setValueAtTime(70, at)
         osc.frequency.exponentialRampToValueAtTime(190, at + .3)
-        body.gain.setValueAtTime(0, at)
         body.gain.linearRampToValueAtTime(.07, at + .22)
         body.gain.linearRampToValueAtTime(0, at + .34)
       }
       osc.connect(body)
       body.connect(master)
-      osc.start(at)
+      osc.start(start)
       osc.stop(at + .55)
     },
     /** Largest sample currently leaving the mixer, for checking levels. */
@@ -416,6 +446,9 @@ export function createCloisterAudio(
     },
     dispose() {
       disposed = true
+      cancel.abort()
+      foley?.dispose()
+      score?.dispose()
       window.clearInterval(timer)
       element?.pause()
       void context?.close().catch(() => {})

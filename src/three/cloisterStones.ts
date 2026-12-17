@@ -2,7 +2,7 @@ import * as THREE from "three"
 
 // Vertex colours are chalk grey; multiplying by this lands on Eagle Vision gold.
 const VISION_GOLD = new THREE.Color(1.55, 1.12, 0.42)
-import { stones } from "./cloisterChoreography"
+import { stones } from "./cloisterSpace"
 
 type Stone = typeof stones["walk"]
 type Point = [number, number, number]
@@ -181,6 +181,18 @@ export function buildCloisterStones(parent: THREE.Object3D) {
     { y: 6.62, inset: .01, ink: .42 },
     { y: 6.65, inset: 0, ink: .92 },
   ])
+
+  // A short coping on the west roof gives the opening run a visible lip.
+  const roof = stones.parapet
+  block(roof, [
+    { y: 7.09, inset: .08, ink: .34 },
+    { y: 7.22, inset: .06 },
+    { y: 7.25, inset: 0, ink: .54 },
+    { y: roof.height, inset: 0, ink: .86 },
+  ])
+  for (let z = roof.z - 1.87; z < roof.z + 2.5; z += .91) {
+    stroke([roof.x - .96, roof.height + .002, z], [roof.x + .96, roof.height + .002, z], .34)
+  }
 
   const bodyGeometry = new THREE.BufferGeometry()
   bodyGeometry.setAttribute(

@@ -5,6 +5,8 @@ export type CloisterFilmFrame = {
   motionBlur: number
   deltaSeconds: number
   reset: boolean
+  /** Resolve still frames with the film's linear-light antialiasing. */
+  matchExposure?: boolean
   /** Eagle Vision, 0 to 1. Grey ink sinks to blue; gold ink glows. */
   vision?: number
   /** Seconds since Eagle Vision switched on; drives the expanding pulse. */
@@ -59,8 +61,11 @@ export function createCloisterInk(renderer: THREE.WebGLRenderer) {
       uniform float pulse;
       varying vec2 vUv;
       void main() {
-        vec3 ink = texture2D(drawing, vUv).rgb;
-        if (shutter > 0.0) {
+        vec4 centre = texture2D(drawing, vUv);
+        vec3 ink = centre.rgb;
+        // The runner travels with the lens. Keep his contour sharp and
+        // never drag its bright edge across the background.
+        if (shutter > 0.0 && centre.a > .02) {
           float depth = texture2D(drawingDepth, vUv).r;
           // The transparent pen strokes intentionally do not write depth.
           // Use a focal plane for them; solid actor/stone pixels keep real depth.
@@ -72,18 +77,27 @@ export function createCloisterInk(renderer: THREE.WebGLRenderer) {
             vec2 velocity = (vUv - oldUv) * shutter;
             vec2 pixels = velocity * viewport;
             float distance = length(pixels);
-            // Six CSS pixels at most, enough to streak a whip pan. The weighted
-            // centre retains the contour; current-frame taps cannot leave a
-            // ghost from an earlier shot.
-            velocity *= min(1.0, 6.0 / max(distance, 0.00001));
-            vec2 margin = 0.5 / viewport;
-            ink *= 0.6;
-            ink += texture2D(drawing, clamp(vUv + velocity * 0.33, margin, 1.0 - margin)).rgb * 0.09;
-            ink += texture2D(drawing, clamp(vUv - velocity * 0.33, margin, 1.0 - margin)).rgb * 0.09;
-            ink += texture2D(drawing, clamp(vUv + velocity * 0.67, margin, 1.0 - margin)).rgb * 0.07;
-            ink += texture2D(drawing, clamp(vUv - velocity * 0.67, margin, 1.0 - margin)).rgb * 0.07;
-            ink += texture2D(drawing, clamp(vUv + velocity, margin, 1.0 - margin)).rgb * 0.04;
-            ink += texture2D(drawing, clamp(vUv - velocity, margin, 1.0 - margin)).rgb * 0.04;
+            // Expose a little longer at the sides of a passing arch.
+            // Sample only this frame, rejecting taps on the moving body.
+            float field = smoothstep(.08, .59, length(vUv - .5));
+            float span = mix(6.0, 13.0, field);
+            velocity *= min(1.0, span / max(distance, .00001));
+            vec2 margin = .5 / viewport;
+            if (distance > .25) {
+              vec3 sum = vec3(0.);
+              float weight = 0.;
+              for (int i = 1; i <= 5; ++i) {
+                float t = float(i) / 5.;
+                vec2 offset = velocity * t;
+                vec4 a = texture2D(drawing, clamp(vUv + offset, margin, 1. - margin));
+                vec4 b = texture2D(drawing, clamp(vUv - offset, margin, 1. - margin));
+                float exposure = 1. - .64 * t;
+                sum += (a.rgb * a.a + b.rgb * b.a) * exposure;
+                weight += (a.a + b.a) * exposure;
+              }
+              float amount = smoothstep(.25, 2., distance) * mix(.43, .78, field);
+              ink = mix(ink, sum / max(.001, weight), amount * centre.a * min(weight, 1.));
+            }
           }
         }
         float value = max(max(ink.r, ink.g), ink.b);
@@ -146,7 +160,7 @@ export function createCloisterInk(renderer: THREE.WebGLRenderer) {
       const vision = Number.isFinite(frame?.vision) ? THREE.MathUtils.clamp(frame!.vision!, 0, 1) : 0
       material.uniforms.vision.value = vision
       material.uniforms.pulse.value = Number.isFinite(frame?.pulse) ? frame!.pulse! : 10
-      if (!(strength > 0) && !requestedBlur && !(vision > 0)) {
+      if (!frame?.matchExposure && !(strength > 0) && !requestedBlur && !(vision > 0)) {
         if (target) releaseTarget()
         renderer.render(scene, camera)
         rememberCamera()
@@ -166,7 +180,9 @@ export function createCloisterInk(renderer: THREE.WebGLRenderer) {
           ? new THREE.DepthTexture(size.x, size.y, THREE.UnsignedIntType)
           : null
         target = new THREE.WebGLRenderTarget(size.x, size.y, {
-          colorSpace: THREE.LinearSRGBColorSpace,
+          // An sRGB attachment gives the dark washes enough precision.
+          // Hardware converts back to linear light for the shutter taps.
+          colorSpace: THREE.SRGBColorSpace,
           minFilter: THREE.LinearFilter,
           magFilter: THREE.LinearFilter,
           samples,
@@ -190,7 +206,7 @@ export function createCloisterInk(renderer: THREE.WebGLRenderer) {
       material.uniforms.inverseViewProjection.value.copy(viewProjection).invert()
       // A fixed exposure rather than a fixed previous-frame contribution keeps
       // the streak consistent at 30, 60 or 120 fps. Cuts never share exposure.
-      material.uniforms.shutter.value = canBlur ? requestedBlur / (110 * dt) : 0
+      material.uniforms.shutter.value = canBlur ? requestedBlur / (96 * dt) : 0
       const projection = camera.projectionMatrix.elements
       material.uniforms.fallbackDepth.value =
         ((projection[10] * -8 + projection[14]) / (projection[11] * -8 + projection[15])) * 0.5 + 0.5

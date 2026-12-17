@@ -4,20 +4,17 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js"
 import type { CloisterSceneProps } from "../components/CinematicPortfolio"
 import { CLOISTER_BYTES, loadCloisterEnvironment } from "./cloisterEnvironment"
 import { loadCloisterRunner, RUNNER_BYTES } from "./cloisterRunner"
+import { loadCloth, CLOTH_BYTES } from "./cloisterCloth"
 import { buildCloisterStones } from "./cloisterStones"
 import { createCloisterInk } from "./cloisterInk"
-import { createFilm, AERIAL_TARGET } from "./cloisterChoreography"
-import {
-  CloisterTimeline,
-  CLOISTER_FINALE,
-  CLOISTER_SEGMENT_DURATIONS,
-  easedStep,
-} from "./cloisterTimeline"
-
-const SOUND_OF: Record<string, string> = { ninjaStart: "jump", ninjaAir: "jump", ninjaLand: "land" }
+import { createScreening, playbackClock, readingLengths, screenMarks } from "./cloisterFilm"
+import { chapters, contacts, diveProgress, end, type Contact } from "./cloisterCourse"
+import { createCloisterChalk } from "./cloisterChalk"
+import { AERIAL_TARGET } from "./cloisterSpace"
+import { CloisterTimeline, easedStep } from "./cloisterTimeline"
 
 /** One renderer throughout the film. Reading poses are still images on the GPU:
- * no render loop runs until playback, resize, or an actual orbit gesture. */
+ * redraw only on playback, resize, pointer motion or an orbit gesture. */
 export default function CloisterView(props: CloisterSceneProps) {
   const host = useRef<HTMLDivElement>(null)
   const latest = useRef(props)
@@ -67,8 +64,10 @@ export default function CloisterView(props: CloisterSceneProps) {
         const ink = createCloisterInk(renderer)
         let setting: Awaited<ReturnType<typeof loadCloisterEnvironment>> | undefined
         let runner: Awaited<ReturnType<typeof loadCloisterRunner>> | undefined
-        const timeline = new CloisterTimeline()
-        const sampleShot = createFilm()
+        const timeline = new CloisterTimeline(readingLengths)
+        const sampleShot = createScreening()
+        const gaze = new THREE.Vector2(), pointer = new THREE.Vector2()
+        const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
         let ready = false,
           frame = 0,
           previous = 0,
@@ -78,10 +77,8 @@ export default function CloisterView(props: CloisterSceneProps) {
         let stateKey = "",
           orbitRevision = -1,
           wasHidden = document.hidden
-        // What the body did on the previous frame, for sound cues.
-        let heard:
-          | { action: string; strides: number; y: number; falling: boolean; airborne: boolean }
-          | undefined
+        let events: Contact[] = []
+        let chalk: ReturnType<typeof createCloisterChalk> | undefined
         // Eagle Vision eases in and out; the pulse starts each time it opens.
         let vision = 0,
           visionAt = -1e9,
@@ -128,103 +125,60 @@ export default function CloisterView(props: CloisterSceneProps) {
           )
             return
           const { phase, segment } = latest.current
-          const dt = previous ? (now - previous) / 1000 : 0
-          previous = now
+          const dt = previous ? Math.max(0,(now - previous) / 1000) : 0
+          // A click that opens an audio device can arrive with an old RAF
+          // timestamp. Start at the first painted frame, not the input event.
+          previous = !previous && phase === "playing" ? Math.max(now, performance.now()) : now
           if (phase === "playing") {
             tune(now, dt)
             sincePlay += dt
           }
-          const done = timeline.advance(
-            easedStep(dt, timeline.time, CLOISTER_SEGMENT_DURATIONS[segment] ?? 1, sincePlay),
-          )
+          const duration = readingLengths[segment]
+          const before = playbackClock(screenMarks[segment] + timeline.time)
           const seek = import.meta.env.DEV
             ? (window as { __cloisterSeek?: [number, number] }).__cloisterSeek
             : undefined
-          const p = sampleShot(
-            seek?.[0] ?? segment,
-            seek?.[1] ?? timeline.time,
-            width / height,
-            runner.actionDurations,
-          )
+          const done = seek ? null : timeline.advance(easedStep(dt, timeline.time, duration, sincePlay))
+          const clock = seek ? chapters[seek[0]] + seek[1] : playbackClock(screenMarks[segment] + timeline.time)
+          const { pose: p, rise } = sampleShot(clock, width, height, runner.actionDurations, false)
+          if (phase !== "reading" || motion.matches) pointer.set(0,0)
+          gaze.lerp(pointer, 1 - Math.exp(-13 * Math.min(dt || 1 / 60, .04)))
+          if (gaze.distanceToSquared(pointer) < 1e-6) gaze.copy(pointer)
           if (!orbit) {
             actor.position.copy(p.position)
             actor.rotation.y = p.yaw
-            runner.sample(p.action, p.actionTime, p.blend, {
-              bank: p.bank, lean: p.lean,
-            })
+            runner.sample(p.action, p.actionTime, p.blend, p)
             const rawPose = import.meta.env.DEV
               ? (window as { __cloisterPose?: [string, number] }).__cloisterPose
               : undefined
             if (rawPose) runner.sample(rawPose[0], rawPose[1])
             const say = latest.current.onSound
             if (say && phase === "playing" && !seek) {
-              // The ninja leap is heard as the jump and landing it replaced.
-              const action = SOUND_OF[p.action] ?? p.action
-              const cycle = runner.actionDurations.run || 1
-              const strides =
-                action === "run"
-                  ? runner.footfalls.reduce(
-                      (sum, at) => sum + Math.floor((p.actionTime - at) / cycle),
-                      0,
-                    )
-                  : 0
-              const y = p.position.y
-              if (heard) {
-                // The second test catches a touchdown that fell between two
-                // frames on a slow device.
-                const landed =
-                  (heard.falling && y >= heard.y - 1e-5) ||
-                  (heard.airborne && action === "run")
-                if (action !== heard.action) {
-                  if (action === "vault") say({ kind: "vault" })
-                  else if (action === "climb") say({ kind: "mount" })
-                  else if (
-                    action === "takeoff" ||
-                    (action === "jump" && heard.action === "run")
-                  )
-                    say({ kind: "takeoff" })
-                }
-                if (heard.airborne && landed)
-                  say({ kind: "land", weight: heard.action === "vault" ? .45 : 1 })
-                else if (
-                  action === "run" &&
-                  heard.action === "run" &&
-                  strides > heard.strides &&
-                  strides - heard.strides < 3
-                )
-                  say({ kind: "step" })
-                heard = {
-                  action: action,
-                  strides,
-                  y,
-                  falling: y < heard.y - 1e-5,
-                  airborne:
-                    action === "jump" || action === "vault" || action === "land"
-                      ? !(heard.airborne && landed) && (heard.airborne || action !== "land")
-                      : false,
-                }
-              } else
-                // A chapter can stop the film mid-vault; it resumes in the air.
-                heard = {
-                  action: action,
-                  strides,
-                  y,
-                  falling: false,
-                  airborne: action === "vault" || action === "jump",
-                }
-              say({
-                kind: "air",
-                level: Math.min(1, .28 + .72 * p.aerialProgress + (p.shotId === "3/jump-profile" ? .45 : 0)),
-              })
-            } else heard = undefined
+              for (const event of events) {
+                // The original vault cue has a 200ms fabric lead-in.
+                const cue = event.time - (event.sound.kind === "vault" ? .2 : 0)
+                if (cue > before && cue <= clock) say(event.sound)
+              }
+              say({ kind: "air", level: p.air, screenTime: screenMarks[segment] + timeline.time,
+                dive: diveProgress(clock), bank: p.bank })
+            }
             camera.position.copy(p.camera)
+            if (gaze.lengthSq()) {
+              // Move the lens around the fixed pose, keeping the focus point
+              // still. The drawing behind the runner moves in real perspective.
+              const angle = gaze.x * .078
+              const x = camera.position.x - p.target.x, z = camera.position.z - p.target.z
+              camera.position.x = p.target.x + x * Math.cos(angle) + z * Math.sin(angle)
+              camera.position.z = p.target.z + z * Math.cos(angle) - x * Math.sin(angle)
+              camera.position.y += .105 * gaze.y
+            }
             camera.fov = p.fov
-            if (p.framing > 0)
+            if (p.framing || rise)
               camera.setViewOffset(
                 width,
                 height,
                 -p.framing * width,
-                0,
+                rise * height,
                 width,
                 height,
               )
@@ -237,6 +191,8 @@ export default function CloisterView(props: CloisterSceneProps) {
           const pullback = orbit ? 1 : p.aerialProgress
           fog.near = 9 + 170 * pullback
           fog.far = 83 + 170 * pullback
+          setting?.setFocus(camera.position.distanceTo(p.target), pullback)
+          chalk?.sample(clock, pullback, canvas.height)
           stones.setDistanceFade(pullback)
           const wantVision = !!latest.current.vision
           if (wantVision && !visionOn) visionAt = now
@@ -250,16 +206,21 @@ export default function CloisterView(props: CloisterSceneProps) {
           ink.render(scene, camera, pullback, {
             vision,
             pulse,
-            motionBlur: phase === "playing" && done === null ? p.motionBlur : 0,
+            // Keep the exact same antialiasing at the transition to still ink.
+            // The depth texture can still be freed while reading.
+            matchExposure: true,
+            // Compile and allocate the shutter behind the entry curtain.
+            motionBlur: phase === "loading" || (phase === "playing" && done === null) ? p.motionBlur : 0,
             deltaSeconds: dt,
             reset: resetBlur || previousShot !== p.shotId,
           })
           previousShot = p.shotId
           resetBlur = false
-          if (done !== null) latest.current.onComplete(done)
-          else if (phase === "playing") invalidate()
+          if (done !== null) {
+            latest.current.onComplete(done)
+          } else if (phase === "playing") invalidate()
           // Keep drawing while the sense fades or its pulse is still moving.
-          else if ((vision > 0 && vision < 1) || (wantVision && pulse < 1.2)) invalidate()
+          else if (!gaze.equals(pointer) || (vision > 0 && vision < 1) || (wantVision && pulse < 1.2)) invalidate()
         }
         const paint = (now: number) => {
           try {
@@ -279,10 +240,7 @@ export default function CloisterView(props: CloisterSceneProps) {
             frame = requestAnimationFrame(paint)
         }
         const setAerial = () => {
-          const p = sampleShot(
-            CLOISTER_FINALE, CLOISTER_SEGMENT_DURATIONS[CLOISTER_FINALE],
-            width / height, runner?.actionDurations,
-          )
+          const { pose: p } = sampleShot(end, width, height, runner?.actionDurations ?? {}, true)
           camera.position.copy(p.camera)
           camera.clearViewOffset()
           camera.fov = p.fov
@@ -296,7 +254,7 @@ export default function CloisterView(props: CloisterSceneProps) {
           controls.update()
           actor.position.copy(p.position)
           actor.rotation.y = p.yaw
-          runner?.sample(p.action, p.actionTime, p.blend)
+          runner?.sample(p.action, p.actionTime, p.blend, { bank: 0, lean: 0, clock: end })
         }
         const configure = () => {
           const { phase, segment, revision } = latest.current
@@ -306,7 +264,10 @@ export default function CloisterView(props: CloisterSceneProps) {
             if (!!latest.current.vision !== visionOn) invalidate()
             return
           }
+          const leavingChapter = stateKey.startsWith("reading/") && phase === "playing"
           stateKey = id
+          if (phase !== "reading") pointer.set(0,0)
+          if (!leavingChapter) gaze.set(0,0)
           previous = 0
           sincePlay = 0
           resetBlur = true
@@ -382,6 +343,12 @@ export default function CloisterView(props: CloisterSceneProps) {
           controls.update()
           invalidate()
         }
+        const move = (event: PointerEvent) => {
+          if (!ready || latest.current.phase !== "reading" || width <= 800 ||
+              event.pointerType !== "mouse" || motion.matches) return
+          pointer.set(2 * event.clientX / width - 1, 1 - 2 * event.clientY / height)
+          invalidate()
+        }
         const visibility = () => {
           if (document.hidden) {
             cancelAnimationFrame(frame)
@@ -407,6 +374,7 @@ export default function CloisterView(props: CloisterSceneProps) {
         canvas.addEventListener("keydown", keydown)
         canvas.addEventListener("webglcontextlost", lost)
         document.addEventListener("visibilitychange", visibility)
+        window.addEventListener("pointermove", move)
         const observe = new ResizeObserver(resize)
         observe.observe(element)
         resize()
@@ -424,6 +392,7 @@ export default function CloisterView(props: CloisterSceneProps) {
           cancelAnimationFrame(frame)
           observe.disconnect()
           document.removeEventListener("visibilitychange", visibility)
+          window.removeEventListener("pointermove", move)
           canvas.removeEventListener("keydown", keydown)
           canvas.removeEventListener("webglcontextlost", lost)
           controls.removeEventListener("change", invalidate)
@@ -431,37 +400,54 @@ export default function CloisterView(props: CloisterSceneProps) {
           timeline.dispose()
           runner?.dispose()
           setting?.dispose()
+          chalk?.dispose()
           stones.dispose()
           ink.dispose()
           renderer.dispose()
           renderer.forceContextLoss()
           canvas.remove()
         }
-        const loaded = [0, 0]
+        const loaded = [0, 0, 0]
         const report = (index: number) => (fraction: number) => {
           loaded[index] = fraction
           if (!disposed)
             latest.current.onProgress?.(
-              (loaded[0] * CLOISTER_BYTES + loaded[1] * RUNNER_BYTES) /
-                (CLOISTER_BYTES + RUNNER_BYTES),
+              .04 + .84 * (loaded[0] * CLOISTER_BYTES + loaded[1] * RUNNER_BYTES + loaded[2] * CLOTH_BYTES) /
+                (CLOISTER_BYTES + RUNNER_BYTES + CLOTH_BYTES),
             )
         }
+        // Keep playing on the original skin if the optional cloth cache is unavailable.
+        const cloth = loadCloth(abort.signal, report(2)).catch(() => undefined)
         Promise.all([
           loadCloisterEnvironment(scene, abort.signal, report(0)).then((value) => {
             if (disposed || abort.signal.aborted) value.dispose()
             else setting = value
           }),
-          loadCloisterRunner(actor, abort.signal, report(1)).then((value) => {
+          loadCloisterRunner(actor, abort.signal, report(1), cloth).then((value) => {
             if (disposed || abort.signal.aborted) value.dispose()
             else runner = value
           }),
         ])
-          .then(() => {
+          .then(async () => {
             if (disposed || abort.signal.aborted) return
+            if (runner) {
+              events = contacts(runner.footfalls, runner.actionDurations.run)
+              chalk = createCloisterChalk(scene, events, runner.root)
+            }
+            latest.current.onProgress?.(.91)
+            await renderer.compileAsync(scene, camera)
+            if (disposed || abort.signal.aborted) return
+            latest.current.onProgress?.(.97)
             ready = true
             stateKey = ""
             orbitRevision = -1
             configure()
+            // Paint before advertising readiness. The first interactive
+            // frame can reuse the textures and compiled material variants.
+            if (latest.current.phase === "loading" && !document.hidden) {
+              cancelAnimationFrame(frame)
+              draw(performance.now())
+            }
             latest.current.onReady()
           })
           .catch(fail)

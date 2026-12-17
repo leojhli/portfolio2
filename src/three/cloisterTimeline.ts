@@ -1,5 +1,5 @@
-// Three chapter runs, then the finale: the slow-motion wall jump and aerial pullback.
-export const CLOISTER_SEGMENT_DURATIONS = [3.15, 2.3, 2.8, 9.55] as const
+// Arcade, vault, step-up, then the wall sprint, gap and aerial.
+export const CLOISTER_SEGMENT_DURATIONS = [4, 3.2, 2.2, 8.3] as const
 export const CLOISTER_FINALE = 3
 export const CLOISTER_MAX_FRAME_DELTA = 0.05
 
@@ -95,9 +95,9 @@ export class CloisterTimeline {
 }
 
 /** Seconds over which playback gathers speed after it starts or resumes. */
-export const CLOISTER_EASE_IN = 0.4
+export const CLOISTER_EASE_IN = 0.16
 /** Film seconds before a stop over which playback slows to rest. */
-export const CLOISTER_EASE_OUT = 0.42
+export const CLOISTER_EASE_OUT = 0.16
 
 /**
  * How much film time a frame of real time should advance, so the camera and

@@ -1,6 +1,6 @@
 import * as THREE from "three"
 
-export const CLOISTER_INK = "#b8b8b8"
+export const CLOISTER_INK = "#f5f5f5"
 
 type OutlinedMesh = {
   source: THREE.Mesh
@@ -18,8 +18,8 @@ type OutlinedMesh = {
  */
 export function applyCloisterSilhouette(root: THREE.Object3D) {
   const viewport = { value: new THREE.Vector2(1280, 720) }
-  const lineWidth = { value: 1.15 }
-  const worldLimit = { value: 0.009 }
+  const lineWidth = { value: 1.48 }
+  const worldLimit = { value: 0.014 }
   const fill = new THREE.MeshBasicMaterial({
     name: "Cloister silhouette / black interior",
     color: 0x000000,
@@ -33,13 +33,46 @@ export function applyCloisterSilhouette(root: THREE.Object3D) {
     name: "Cloister silhouette / pale contour",
     color: CLOISTER_INK,
     side: THREE.BackSide,
+    // Bias the expanded back faces away from the fill. Two stitched
+    // layers can otherwise paint solid ivory patches at grazing angles.
+    polygonOffset: true,
+    polygonOffsetFactor: 1.8,
+    polygonOffsetUnits: 3,
     depthTest: true,
     depthWrite: true,
     fog: true,
     toneMapped: false,
   })
 
+  // Outline the folds by viewing angle alone, with no directional light.
+  // Both passes mark the runner for the camera shutter.
+  const coverage = { value: 1 }
+  fill.onBeforeRender = ink.onBeforeRender = renderer => {
+    coverage.value = renderer.getRenderTarget() ? 0 : 1
+  }
+  const markRunner = (fragment: string) => "uniform float runnerAlpha;\n" + fragment.replace(
+    "#include <opaque_fragment>", "#include <opaque_fragment>\ngl_FragColor.a = runnerAlpha;",
+  )
+  fill.onBeforeCompile = (shader) => {
+    shader.uniforms.runnerAlpha = coverage
+    shader.vertexShader = "varying vec3 clothNormal;\nvarying vec3 sight;\n" + shader.vertexShader
+      .replace("#if defined ( USE_ENVMAP ) || defined ( USE_SKINNING )", "#if 1")
+      .replace("#include <project_vertex>", `
+        #include <project_vertex>
+        clothNormal = transformedNormal;
+        sight = -mvPosition.xyz;
+      `)
+    shader.fragmentShader = "varying vec3 clothNormal;\nvarying vec3 sight;\n" +
+      markRunner(shader.fragmentShader).replace("#include <envmap_fragment>", `
+        float facing = abs(dot(normalize(clothNormal), normalize(sight)));
+        float fold = 1.0 - smoothstep(.06, .68, facing);
+        outgoingLight += vec3(.0018 + .037 * fold * fold);
+      `)
+  }
+  fill.customProgramCacheKey = () => "cloister-cloth"
   ink.onBeforeCompile = (shader) => {
+    shader.uniforms.runnerAlpha = coverage
+    shader.fragmentShader = markRunner(shader.fragmentShader)
     shader.uniforms.cloisterViewport = viewport
     shader.uniforms.cloisterLineWidth = lineWidth
     shader.uniforms.cloisterWorldLimit = worldLimit
@@ -74,6 +107,7 @@ export function applyCloisterSilhouette(root: THREE.Object3D) {
           float width = min(cloisterLineWidth, projectedWidth);
           gl_Position.xy += contourDirection / directionLength
             * (2.0 * width / safeViewport) * gl_Position.w;
+          gl_Position.z -= projectionMatrix[3][2] * .009 / gl_Position.w;
         }
       `,
     )
@@ -90,7 +124,7 @@ export function applyCloisterSilhouette(root: THREE.Object3D) {
     let generatedGeometry: THREE.BufferGeometry | undefined
     if (!source.geometry.getAttribute("normal")) {
       generatedGeometry = source.geometry.clone()
-      generatedGeometry.computeVertexNormals()
+      if (!generatedGeometry.getAttribute("normal")) generatedGeometry.computeVertexNormals()
       source.geometry = generatedGeometry
     }
     const skinned = source as THREE.SkinnedMesh

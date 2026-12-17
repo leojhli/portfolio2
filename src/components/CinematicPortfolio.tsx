@@ -17,16 +17,13 @@ import VisitorCount from "./VisitorCount"
 import { openAsciiMirror } from "../state/commands"
 import ContactIcon from "./ContactIcon"
 import { createCloisterAudio, type CloisterAudio } from "../effects/cloisterAudio"
+import type { SceneSound } from "../effects/cloisterFoley"
 import "../cinematic.css"
 import DemoVideo from "./DemoVideo"
 
 export type CinematicPhase = "loading" | "playing" | "paused" | "reading" | "aerial" | "fallback"
 
-/** What the runner is doing right now, reported by the scene for sound. */
-export type SceneSound =
-  | { kind: "step" | "vault" | "mount" | "takeoff" }
-  | { kind: "land"; weight: number }
-  | { kind: "air"; level: number }
+export type { SceneSound }
 
 export type CloisterSceneProps = {
   phase: CinematicPhase
@@ -183,11 +180,16 @@ export default function CinematicPortfolio() {
       (window as { __cloisterAudio?: CloisterAudio }).__cloisterAudio = engine
     // Browsers allow sound only after a click or key press.
     const unlock = () => engine.unlock()
+    // The scene stops requesting frames in a hidden tab. Let the next
+    // frame cue the action again when the visitor returns.
+    const visibility = () => engine.setReading(document.hidden || previousPhase.current !== "playing")
     window.addEventListener("pointerdown", unlock, true)
     window.addEventListener("keydown", unlock, true)
+    document.addEventListener("visibilitychange", visibility)
     return () => {
       window.removeEventListener("pointerdown", unlock, true)
       window.removeEventListener("keydown", unlock, true)
+      document.removeEventListener("visibilitychange", visibility)
       audio.current = null
       engine.dispose()
     }
@@ -231,7 +233,7 @@ export default function CinematicPortfolio() {
 
   useEffect(() => {
     const was = previousPhase.current
-    audio.current?.setReading(story.phase !== "playing")
+    audio.current?.setReading(document.hidden || story.phase !== "playing")
     if (was !== story.phase && was !== "loading" && story.phase !== "loading") {
       if (story.phase === "playing") audio.current?.cue("go")
       else if (was === "playing") audio.current?.cue("stop")
@@ -355,19 +357,19 @@ export default function CinematicPortfolio() {
   return (
     <div
       className="cine-portfolio"
+      data-chapter={reading ? chapter.id : undefined}
       data-phase={story.phase}
       data-reading={reading}
       data-vision={vision}
       onClick={(event) => {
-        // A click on the drawing continues the film. Text stays selectable,
-        // and every control keeps its own behaviour.
+        // A drag to select text, media controls and links keep their usual behaviour.
         if (
-          reading &&
+          reading && !credits && !event.defaultPrevented &&
+          window.getSelection()?.isCollapsed !== false &&
           !(event.target as Element).closest(
-            "a, button, summary, main, header, footer, aside",
+            "a, button, summary, input, textarea, select, video, audio, aside, [role=button]",
           )
-        )
-          next()
+        ) next()
       }}
     >
       <a
@@ -714,28 +716,7 @@ export default function CinematicPortfolio() {
                 </ol>
               </>
             )}
-            {index === 2 && (
-              <>
-                <ul className="cine-contact-list">
-                  {contacts.map((contact) => (
-                    <li key={contact.id}>
-                      <a
-                        href={contact.href}
-                        {...(contact.id !== "email"
-                          ? { target: "_blank", rel: "noreferrer" }
-                          : {})}
-                      >
-                        <span className="cine-contact-name">
-                          <ContactIcon id={contact.id} />
-                          {contact.label}
-                        </span>
-                        <span aria-hidden="true">↗</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
+            {index === 2 && <FilmContacts />}
           </section>
         ))}
       </main>
@@ -757,18 +738,7 @@ export default function CinematicPortfolio() {
       <footer className="cine-footer">
         {reading && (
           <button type="button" className="cine-continue" onClick={next}>
-            {failed || !ready || (skipMotion && story.segment < LAST) ? (
-              `Next: ${chapters[(story.segment + 1) % chapters.length].title}`
-            ) : (
-              <span>
-                <span className="cine-continue-click">Click</span>
-                <span className="cine-continue-tap">Tap</span>
-                {story.segment === LAST ? " to explore" : " to continue"}
-                {story.segment === LAST && (
-                  <span className="cine-continue-long"> the cloister</span>
-                )}
-              </span>
-            )}
+            <span>Click anywhere to continue</span>
             <span className="cine-continue-arrow" aria-hidden="true">
               →
             </span>
@@ -899,5 +869,60 @@ export default function CinematicPortfolio() {
         </aside>
       )}
     </div>
+  )
+}
+
+function FilmContacts() {
+  const [status, setStatus] = useState("")
+  useEffect(() => {
+    if (!status) return
+    const timer = window.setTimeout(() => setStatus(""), 2000)
+    return () => window.clearTimeout(timer)
+  }, [status])
+
+  async function copyEmail(address: string) {
+    try {
+      await window.navigator.clipboard.writeText(address)
+      setStatus("Copied")
+    } catch {
+      setStatus("Copy failed")
+    }
+  }
+
+  return (
+    <ul className="cine-contact-list">
+      {contacts.map(({ id, href, label }) => {
+        const email = id === "email"
+        const address = email ? href.slice("mailto:".length) : ""
+        return (
+          <li key={id} data-contact={id}>
+            {email ? (
+              <>
+                <a href={href}>{address}</a>
+                <button type="button" aria-label="Copy email address" title="Copy email address"
+                  onClick={() => copyEmail(address)}>
+                  <span role="status">{status}</span>
+                  <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                    {status === "Copied" ? <path d="m3 10 4 4L17 4" /> : (
+                      <>
+                        <rect x="7" y="7" width="10" height="11" rx="1.5" />
+                        <path d="M4.5 13H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 2h7a1.5 1.5 0 0 1 1.5 1.5V4" />
+                      </>
+                    )}
+                  </svg>
+                </button>
+              </>
+            ) : (
+              <a href={href} target="_blank" rel="noreferrer">
+                <ContactIcon id={id} />
+                {label}
+                {id === "resume" && <small>PDF</small>}
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+          </li>
+        )
+      })}
+    </ul>
   )
 }

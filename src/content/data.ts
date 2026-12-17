@@ -114,9 +114,7 @@ const content = {
       "I'm a first-year computer engineering student. I research efficient attention for Transformers, keep WATcloud's GPU cluster running, and build software for UW Reality Labs.",
     headline: "Computer Engineering @ Waterloo",
     portrait: undefined as string | undefined,
-    // A music file in public/ (for example "/music/theme.mp3") replaces the
-    // generated score. Only use a recording you have the rights to publish.
-    music: "/music/theme.mp3" as string | undefined,
+    music: { action: "/music/nightfall.mp3", reading: "/music/courtyard.mp3", foley: "/music/foley.mp3" },
   },
   contacts: [
     { id: "email", label: "Email", href: "mailto:l734li@uwaterloo.ca" },
