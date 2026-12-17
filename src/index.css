@@ -1,4 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400..600&family=Hanken+Grotesk:wght@300..800&family=Noto+Sans+SC:wght@400;500;700&display=swap');
 @import 'tailwindcss';
 @import './links.css';
 @import './motion.css';
@@ -6,6 +5,34 @@
 @import './story.css';
 @import './spirit.css';
 @import './electric.css';
+
+@font-face {
+  font-family: 'Commissioner';
+  src: url('/fonts/commissioner-latin.woff2') format('woff2');
+  font-weight: 300 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Spline Sans Mono';
+  src: url('/fonts/spline-sans-mono-latin.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+/* The ASCII drawings are spaced to Geist Mono's original character width. */
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/geist-mono-ascii.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+/* Includes 李嘉和, all the scramble glyphs, and the interface arrows. */
+@font-face {
+  font-family: 'Noto Sans SC';
+  src: url('/fonts/noto-sans-sc-name.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+2190-2193, U+2196-2198, U+4E00-9FFF;
+}
 
 @custom-variant hz (&:where(html[data-layout='h'] *));
 
@@ -26,13 +53,14 @@
   --color-v1: var(--c-v1); --color-v2: var(--c-v2); --color-v3: var(--c-v3);
   --color-on-v1: var(--c-on-v1); --color-on-v2: var(--c-on-v2); --color-on-v3: var(--c-on-v3);
   --color-ink: var(--c-ink); --color-on-ink: var(--c-on-ink); --color-paper: var(--c-paper); --color-on-paper: var(--c-on-paper);
-  --font-sans: 'Hanken Grotesk', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-sans: 'Commissioner', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-mono: 'Geist Mono', 'Noto Sans SC', 'PingFang SC', ui-monospace, monospace;
   --font-display: var(--font-sans);
 }
 
 /* Ink before preferences hydrate. */
 :root {
+  --font-label: 'Spline Sans Mono', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', ui-monospace, monospace;
   color-scheme: dark;
   --c-bg: #0b0b0c;
   --c-surface: #161a21;
@@ -86,7 +114,8 @@
     background-color: color-mix(in srgb, var(--c-fg) 50%, transparent);
   }
   body {
-    font-family: var(--font-sans); font-weight: 300; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip;
+    font-family: var(--font-sans); font-weight: 365; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip;
+    font-variation-settings: "FLAR" 20;
     background-image: none;
   }
   html[data-mode='ascii'] body {
@@ -97,9 +126,10 @@
   ::selection { background: var(--c-accent-fill); color: var(--c-on-accent-fill); }
 }
 
-/* One restrained sans family throughout the interface, including the hero name. */
+/* Bring out Commissioner's flared terminals in titles. */
 :is(h1, h2, h3, h4) {
   font-family: var(--font-sans); font-weight: 400; letter-spacing: 0;
+  font-variation-settings: "FLAR" 68, "VOLM" 25;
 }
 
 /* The monogram inherits every palette, including both light and dark surfaces. */

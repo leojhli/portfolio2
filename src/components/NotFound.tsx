@@ -50,10 +50,11 @@ function sample(width: number, height: number, step: number, draw: (g: CanvasRen
 function shapes(width: number, height: number, step: number) {
   const digits = sample(width, height, step, (g) => {
     let size = height * 0.98
-    g.font = `800 ${size}px "Hanken Grotesk", "Noto Sans SC", sans-serif`
+    const family = getComputedStyle(document.body).fontFamily
+    g.font = `800 ${size}px ${family}`
     const wide = g.measureText("404").width
     if (wide > width * 0.94) size *= (width * 0.94) / wide
-    g.font = `800 ${size}px "Hanken Grotesk", "Noto Sans SC", sans-serif`
+    g.font = `800 ${size}px ${family}`
     const m = g.measureText("404")
     g.fillStyle = "#00f"
     g.textAlign = "center"
