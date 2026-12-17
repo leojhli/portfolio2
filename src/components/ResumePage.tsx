@@ -94,13 +94,15 @@ export default function ResumePage() {
         <a className="rs-brand" href="/" aria-label="Leo Li, home">
           <Logo />
         </a>
-        <FilmReel />
-        <nav aria-label="Résumé and preferences">
-          <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
-          <ShortcutKeys />
-          <ThemeToggle />
-          <ClickSounds />
-          <VisitorCount />
+        <nav aria-label="Main">
+          <FilmReel />
+          <div className="rs-tools">
+            <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
+            <ShortcutKeys />
+            <ThemeToggle />
+            <ClickSounds />
+            <VisitorCount />
+          </div>
         </nav>
       </header>
 

@@ -76,7 +76,7 @@
    theme. A plain "Watch my movie" cue in the page's own type sits beside it,
    swaying toward it. */
 .rs-top nav { align-items: center; }
-.rs-top .rs-film { position: relative; display: inline-flex; align-items: center; gap: 12px; font-size: 13px; text-decoration: none; }
+.rs-top nav a.rs-film { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 0; color: var(--rs-fg); }
 /* Keep the monogram and tools at the viewport edges. The reel takes the
    centre when there's room, and shares the available space on smaller screens. */
 .rs-quickbar {
@@ -84,6 +84,8 @@
   padding-inline: clamp(var(--rs-gutter), 3.4vw, 64px);
   gap: clamp(12px, 2vw, 28px);
 }
+.rs-quickbar nav { flex: 1; gap: inherit; justify-content: space-between; }
+.rs-tools { display: flex; align-items: center; gap: clamp(18px, 1.8vw, 32px); }
 @media (min-width: 561px) {
   .rs-quickbar {
     display: grid;
@@ -91,9 +93,13 @@
     gap: clamp(12px, 10vw - 51px, 48px);
   }
   .rs-quickbar .rs-brand { justify-self: start; }
-  .rs-quickbar nav { justify-self: end; gap: clamp(18px, 1.8vw, 32px); }
+  .rs-quickbar nav { grid-column: 2 / -1; }
+  @supports (grid-template-columns: subgrid) {
+    .rs-quickbar nav { display: grid; grid-template-columns: subgrid; }
+  }
+  .rs-tools { justify-self: end; }
 }
-@media (max-width: 560px) { .rs-quickbar nav { flex: 1; justify-content: space-between; } }
+@media (max-width: 560px) { .rs-tools { flex: 1; justify-content: space-between; } }
 .rs-film-cue { position: relative; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
   line-height: 1; color: var(--rs-fg); animation: rs-cue-sway 2.6s ease-in-out infinite; }
 .rs-film-arrow { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
@@ -195,7 +201,7 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
   .rs-org { white-space: normal; }
 }
 @media print {
-  .rs-top nav, .rs-foot a, .rs-backdrop, .rs-top .rs-film { display: none; }
+  .rs-top nav, .rs-foot a, .rs-backdrop, .rs-film { display: none; }
   .rs-page { background: #fff; color: #000; }
   .rs-main { padding-top: 16px; }
 }
@@ -297,11 +303,11 @@ a.rs-hl-link:hover { color: var(--accent); }
 @media print { .pv-card { display: none; } }
 .rs-top nav .cmdk-hint { margin-left: 4px; }
 @media (max-width: 420px) {
-  .rs-top nav { gap: 12px; }
+  .nf-page .rs-top nav, .rs-tools { gap: 12px; }
   .rs-top nav .cmdk-hint { display: none; }
 }
 @media (min-width: 561px) and (max-width: 685px) {
-  .rs-top nav { gap: 10px; }
+  .nf-page .rs-top nav, .rs-tools { gap: 10px; }
   .rs-top nav:has(.rs-visits) .cmdk-hint { display: none; }
 }
 .rs-try, .rs-demo-toggle { margin: 10px 0 0 18px; padding: 5px 11px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font: 11px/1.4 var(--font-label); letter-spacing: .04em; cursor: pointer; transition: background .2s ease, color .2s ease; }
