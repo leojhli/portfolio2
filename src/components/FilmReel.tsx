@@ -1,17 +1,9 @@
 import { useEffect, useRef } from "react"
 
-// Eight frames from the film, 192×108 each, side by side in one image.
-const FRAMES = 8
 const CRUISE = 1
-const RUN = 7
+const RUN = 4
 
-/**
- * The way into the film from Quickview's top bar: a short strip of celluloid
- * holding real frames from it, drifting through the gate, beside a plain
- * "Watch my movie" cue whose arrow nudges toward it.
- * Pointing at it runs the projector up to speed; leaving lets it coast back
- * down. Visitors who prefer reduced motion get the strip standing still.
- */
+/** The reel drifts by one full strip per loop, speeding up on hover or focus. */
 export default function FilmReel() {
   const strip = useRef<HTMLSpanElement>(null)
   const target = useRef(CRUISE)
@@ -19,11 +11,14 @@ export default function FilmReel() {
   useEffect(() => {
     const element = strip.current
     if (!element || typeof element.animate !== "function") return
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
-    const roll = element.animate([{ transform: "translateX(0)" }, { transform: "translateX(-50%)" }], {
-      duration: FRAMES * 4000,
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")
+    const roll = element.animate([{ transform: "translateX(0)" }, { transform: "translateX(calc(-1 * var(--reel-length)))" }], {
+      duration: 144000,
       iterations: Infinity,
     })
+    const syncMotion = () => reduced?.matches ? roll.pause() : roll.play()
+    syncMotion()
+    reduced?.addEventListener?.("change", syncMotion)
     // The speed eases toward its target, like a motor spinning up.
     let raf = 0
     let rate = CRUISE
@@ -46,6 +41,7 @@ export default function FilmReel() {
     link?.addEventListener("blur", coast)
     return () => {
       cancelAnimationFrame(raf)
+      reduced?.removeEventListener?.("change", syncMotion)
       roll.cancel()
       link?.removeEventListener("pointerenter", run)
       link?.removeEventListener("pointerleave", coast)
@@ -55,19 +51,14 @@ export default function FilmReel() {
   }, [])
 
   return (
-    <a className="rs-film" href="/film" aria-label="Watch my movie">
-      <span className="rs-film-cue" aria-hidden="true">
-        Watch my movie
-        <svg className="rs-film-arrow" viewBox="0 0 22 10" width="22" height="10">
-          <path d="M1 5h19M15 1l5 4-5 4" />
-        </svg>
-      </span>
-      <span className="rs-reel" aria-hidden="true">
-        <span className="rs-reel-strip" ref={strip} />
-        <span className="rs-reel-play">
-          <svg viewBox="0 0 10 12" width="6" height="7">
-            <path d="M0 0 10 6 0 12Z" fill="currentColor" />
+    <a className="rs-film" href="/film" aria-label="Make it cool — Watch my movie">
+      <span className="rs-reel">
+        <span className="rs-reel-strip" ref={strip} aria-hidden="true" />
+        <span className="rs-film-cue">
+          <svg width="8" height="10" viewBox="0 0 8 10" aria-hidden="true">
+            <path d="M0 0 8 5 0 10Z" fill="currentColor" />
           </svg>
+          Make it cool
         </span>
       </span>
     </a>

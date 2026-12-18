@@ -43,11 +43,9 @@ export default function VisitorCount({ className = "rs-visits" }: { className?: 
     }
   }, [])
   if (count === null || count < 1) return null
-  const label = `${count.toLocaleString("en-US")} ${count === 1 ? "visitor" : "visitors"}`
   return (
-    <span className={className} title="People who have visited this site" aria-label={label}>
-      <span className="rs-visits-dot" aria-hidden="true" />
-      <span aria-hidden="true">{label}</span>
+    <span className={className} title="People who have visited this site">
+      visitors: {count.toLocaleString("en-US")}
     </span>
   )
 }

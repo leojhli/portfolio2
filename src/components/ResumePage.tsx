@@ -95,19 +95,19 @@ export default function ResumePage() {
           <Logo />
         </a>
         <nav aria-label="Main">
-          <FilmReel />
-          <div className="rs-tools">
-            <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
-            <ShortcutKeys />
-            <ThemeToggle />
-            <ClickSounds />
-            <VisitorCount />
-          </div>
+          <ResumeLink href={c.contacts.find((x) => x.id === "resume")?.href ?? "/Leo_Li_Resume.pdf"} />
+          <ShortcutKeys />
+          <ThemeToggle />
+          <ClickSounds />
+          <VisitorCount />
         </nav>
       </header>
 
       <main className="rs-main">
-        <NameScramble />
+        <div className="rs-intro">
+          <NameScramble />
+          <FilmReel />
+        </div>
         <p className="rs-lead">
           <PreviewLink className="rs-hl rs-hl-link" style={tint(UW_GOLD)} href={c.education.programUrl} preview={c.education.programPreview}>
             Computer Engineering

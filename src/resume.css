@@ -69,65 +69,74 @@
 .rs-main { padding: 56px 0 24px; }
 .rs-main h1 { font-size: 34px; font-weight: 600; letter-spacing: -.03em; line-height: 1.1; }
 .rs-lead { margin-top: 12px !important; font-size: 16px; }
-/* The film, offered in the top bar as a short strip of celluloid holding real
-   frames from it (see FilmReel.tsx). Eight frames of
-   16 px height make one 227.56 px pass; the strip holds two passes so it loops
-   seamlessly. The sprocket holes are lit, as if from the projector, in either
-   theme. A plain "Watch my movie" cue in the page's own type sits beside it,
-   swaying toward it. */
+/* The header keeps the mark and tools aligned to the viewport edges. */
 .rs-top nav { align-items: center; }
-.rs-top nav a.rs-film { position: relative; display: inline-flex; align-items: center; gap: 12px; padding: 0; color: var(--rs-fg); }
-/* Keep the monogram and tools at the viewport edges. The reel takes the
-   centre when there's room, and shares the available space on smaller screens. */
 .rs-quickbar {
   margin-inline: calc(-1 * var(--rs-gutter));
   padding-inline: clamp(var(--rs-gutter), 3.4vw, 64px);
-  gap: clamp(12px, 2vw, 28px);
 }
-.rs-quickbar nav { flex: 1; gap: inherit; justify-content: space-between; }
-.rs-tools { display: flex; align-items: center; gap: clamp(18px, 1.8vw, 32px); }
-@media (min-width: 561px) {
-  .rs-quickbar {
-    display: grid;
-    grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
-    gap: clamp(12px, 10vw - 51px, 48px);
-  }
-  .rs-quickbar .rs-brand { justify-self: start; }
-  .rs-quickbar nav { grid-column: 2 / -1; }
-  @supports (grid-template-columns: subgrid) {
-    .rs-quickbar nav { display: grid; grid-template-columns: subgrid; }
-  }
-  .rs-tools { justify-self: end; }
+.rs-quickbar nav { gap: clamp(18px, 1.8vw, 32px); }
+
+/* Inline by the name until the margin beside the 640px column fits the reel. */
+.rs-intro { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.rs-film {
+  display: grid;
+  align-items: center;
+  width: 124px;
+  min-height: 44px;
+  text-decoration: none;
 }
-@media (max-width: 560px) { .rs-tools { flex: 1; justify-content: space-between; } }
-.rs-film-cue { position: relative; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
-  line-height: 1; color: var(--rs-fg); animation: rs-cue-sway 2.6s ease-in-out infinite; }
-.rs-film-arrow { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.rs-film:is(:hover, :focus-visible) .rs-film-cue { animation-duration: 1s; }
-@keyframes rs-cue-sway { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(2px); } }
-@media (max-width: 560px) { .rs-film-cue { display: none; } }
-.rs-reel { position: relative; flex: none; width: 68px; height: 24px; overflow: hidden; border-radius: 3px; background: #0b0b0b;
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rs-fg) 12%, transparent);
-  transform: rotate(-3deg); transition: transform .45s cubic-bezier(.2, .9, .1, 1.3), box-shadow .3s; }
-.rs-reel-strip { position: absolute; inset: 0 auto 0 0; width: 455.111px; will-change: transform; filter: brightness(1.75) contrast(1.15);
+/* The demos use the right margin. Keep the reel below the index on the left. */
+@media screen and (min-width: 1024px) and (min-height: 380px) {
+  /* Let the reel sit above the page's bottom blur. */
+  .rs-quickbar + .rs-main { z-index: auto; }
+  .rs-film {
+    position: fixed;
+    z-index: 3;
+    left: max(env(safe-area-inset-left), clamp(24px, 3.4vw, 64px));
+    bottom: calc(env(safe-area-inset-bottom) + clamp(20px, 3.2vh, 40px));
+  }
+  .rs-foot a[href="/film"] { display: none; }
+}
+.rs-reel {
+  --frame: 48px;
+  --reel-length: calc(20 * var(--frame));
+  position: relative;
+  display: grid;
+  align-items: center;
+  height: 39px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #101010;
+  color: #eee;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rs-fg) 22%, transparent);
+}
+/* Four perforations per frame, and one extra strip for the seamless loop. */
+.rs-reel-strip {
+  position: absolute;
+  inset: 0 calc(-1 * var(--reel-length)) 0 0;
   background:
-    repeating-linear-gradient(90deg, transparent 0 2px, #e9e7e1 2px 4.6px, transparent 4.6px 7.1111px) 0 1px / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, transparent 0 2px, #e9e7e1 2px 4.6px, transparent 4.6px 7.1111px) 0 calc(100% - 1px) / 100% 2px no-repeat,
-    repeating-linear-gradient(90deg, #0b0b0b 0 1px, transparent 1px 28.4444px) 0 4px / 100% 16px no-repeat,
-    url(/film/reel.webp) 0 4px / 227.556px 16px repeat-x; }
-/* The gate: the strip fades in and out at its edges, and flickers while it runs. */
-.rs-reel::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(90deg, #0b0b0b, transparent 22%, transparent 78%, #0b0b0b); }
-.rs-reel::after { content: ""; position: absolute; inset: 4px 0; z-index: 1; pointer-events: none; opacity: 0;
-  background: radial-gradient(ellipse at center, rgb(255 244 220 / 26%), transparent 70%); }
-.rs-reel-play { position: absolute; z-index: 2; left: 50%; top: 50%; display: grid; place-items: center; width: 14px; height: 14px; margin: -7px 0 0 -7px;
-  border-radius: 50%; background: rgb(250 250 247 / 94%); color: #0b0b0b; padding-left: 1px;
-  opacity: 0; transform: scale(.4); transition: opacity .2s, transform .35s cubic-bezier(.2, .9, .1, 1.4); }
-.rs-film:is(:hover, :focus-visible) .rs-reel { transform: rotate(0) scale(1.08);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--rs-fg) 30%, transparent), 0 8px 18px -8px rgb(0 0 0 / 60%); }
-.rs-film:is(:hover, :focus-visible) .rs-reel::after { animation: rs-flicker .18s steps(2) infinite; }
-.rs-film:is(:hover, :focus-visible) .rs-reel-play { opacity: 1; transform: scale(1); }
-@keyframes rs-flicker { from { opacity: .55; } to { opacity: 1; } }
+    linear-gradient(90deg, #92928e 4px, transparent 4px) 0 2px / calc(var(--frame) / 4) 2px repeat-x,
+    linear-gradient(90deg, #92928e 4px, transparent 4px) 0 calc(100% - 2px) / calc(var(--frame) / 4) 2px repeat-x,
+    linear-gradient(90deg, #171717 2px, transparent 2px) 0 center / var(--frame) 27px repeat-x,
+    url(/film/quickview-reel.webp) 0 center / var(--reel-length) auto repeat-x;
+}
+.rs-film-cue {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 27px;
+  background: linear-gradient(90deg, transparent, rgb(0 0 0 / 67%) 23% 77%, transparent);
+  font: 500 13px/1 var(--font-sans);
+  white-space: nowrap;
+  text-shadow: 0 1px 3px #000;
+}
+.rs-film:is(:hover, :focus-visible) .rs-reel-strip { filter: brightness(1.65); }
+@media (prefers-reduced-motion: no-preference) {
+  .rs-reel-strip { transition: filter .3s; }
+}
 
 /* The résumé: a small stack of paper. The top sheet lifts off and its lines
    are written in again while it is pointed at (see ResumeLink.tsx). */
@@ -145,10 +154,7 @@
 @keyframes rs-write { from { stroke-dashoffset: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .rs-reel, .rs-reel-play, .rs-pdf-sheet, .rs-pdf-back { transition: none; }
-  .rs-film-cue { animation: none; }
-  .rs-film:is(:hover, :focus-visible) .rs-reel { transform: rotate(-3deg); }
-  .rs-film:is(:hover, :focus-visible) .rs-reel::after { animation: none; opacity: .7; }
+  .rs-pdf-sheet, .rs-pdf-back { transition: none; }
   .rs-pdf:is(:hover, :focus-visible) .rs-pdf-line { animation: none; }
 }
 
@@ -220,12 +226,13 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
 .rs-org { background: var(--rs-chip); box-shadow: inset 0 -1.5px 0 var(--accent); transition: box-shadow .15s ease; }
 a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
 
-/* The name arrives as scrambled letters that settle into place; hovering
-   shuffles it into 李嘉和. Mono cells keep "Leo Li" and 李嘉和 the same width. */
-.rs-scramble-name { display: inline-block; color: var(--rs-fg); }
-.rs-scramble-text { display: block; font: 500 52px/1.1 var(--font-label); letter-spacing: -.02em; white-space: pre; }
+/* Keep a stable hover area while the name shuffles between scripts. */
+.rs-scramble-name { display: inline-block; width: 3em; font: 500 52px/1.1 var(--font-sans); letter-spacing: -.045em; }
+.rs-scramble-text { display: block; white-space: pre; }
+.rs-scramble-text:lang(zh) { letter-spacing: 0; }
 .rs-scramble-text [data-settling] { color: var(--rs-muted); }
-@media (max-width: 520px) { .rs-scramble-text { font-size: 42px; } }
+.rs-scramble-text:lang(en) [data-settling] { display: inline-block; width: .55em; text-align: center; }
+@media (max-width: 520px) { .rs-scramble-name { font-size: 42px; } }
 
 
 .rs-main h2 { display: flex; align-items: center; gap: 10px; color: var(--rs-fg); }
@@ -303,11 +310,11 @@ a.rs-hl-link:hover { color: var(--accent); }
 @media print { .pv-card { display: none; } }
 .rs-top nav .cmdk-hint { margin-left: 4px; }
 @media (max-width: 420px) {
-  .nf-page .rs-top nav, .rs-tools { gap: 12px; }
+  .rs-top nav { gap: 12px; }
   .rs-top nav .cmdk-hint { display: none; }
 }
 @media (min-width: 561px) and (max-width: 685px) {
-  .nf-page .rs-top nav, .rs-tools { gap: 10px; }
+  .rs-top nav { gap: 10px; }
   .rs-top nav:has(.rs-visits) .cmdk-hint { display: none; }
 }
 .rs-try, .rs-demo-toggle { margin: 10px 0 0 18px; padding: 5px 11px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font: 11px/1.4 var(--font-label); letter-spacing: .04em; cursor: pointer; transition: background .2s ease, color .2s ease; }
@@ -391,7 +398,8 @@ a.rs-hl-link:hover { color: var(--accent); }
   to { translate: 0 0; letter-spacing: .14em; }
 }
 @keyframes rs-slide {
-  from { translate: 36px 0; }
+  /* Keep entering rows inside the available margin on narrow screens. */
+  from { translate: clamp(var(--rs-gutter), 50vw - 320px, 36px) 0; }
   to { translate: 0 0; }
 }
 /* The name drifts up a little as the page scrolls past it. (Only the name:

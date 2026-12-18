@@ -44,13 +44,15 @@ export default function Cursor() {
     let seen = false
 
     const draw = (time: number) => {
+      // A queued frame can run after the film switch detaches the cursor.
+      if (!dot.current || !ring.current) return
       const dt = last ? Math.min(0.05, (time - last) / 1000) : 1 / 60
       last = time
       const k = still ? 1 : 1 - Math.exp(-dt * 20)
       trail.x += (target.x - trail.x) * k
       trail.y += (target.y - trail.y) * k
-      dot.current!.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`
-      ring.current!.style.transform = `translate3d(${trail.x}px, ${trail.y}px, 0)`
+      dot.current.style.transform = `translate3d(${target.x}px, ${target.y}px, 0)`
+      ring.current.style.transform = `translate3d(${trail.x}px, ${trail.y}px, 0)`
       if (Math.abs(target.x - trail.x) + Math.abs(target.y - trail.y) > 0.1) frame = requestAnimationFrame(draw)
       else {
         frame = 0

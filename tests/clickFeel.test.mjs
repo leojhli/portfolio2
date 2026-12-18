@@ -129,6 +129,20 @@ test("the cursor draws only for a mouse, and swells over buttons", async () => {
   assert.equal(w.document.documentElement.dataset.cursor, undefined, "the system cursor comes back")
 })
 
+test("a queued cursor frame is harmless after leaving Quickview", async () => {
+  const { w, root } = page("")
+  let draw
+  globalThis.requestAnimationFrame = (callback) => {
+    draw = callback
+    return 1
+  }
+  await act(async () => root.render(React.createElement(Cursor)))
+  w.document.dispatchEvent(new w.MouseEvent("pointermove", { clientX: 30, clientY: 10 }))
+  await act(async () => root.unmount())
+  assert.equal(typeof draw, "function")
+  assert.doesNotThrow(() => draw(16))
+})
+
 test("a tap on empty space has its own lighter sound", () => {
   const ctx = fakeContext()
   const engine = sounds.createClickSounds(() => ctx, () => 0.5)

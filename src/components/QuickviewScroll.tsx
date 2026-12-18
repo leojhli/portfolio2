@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type CSSProperties } from "react"
 const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-main h1", "soft"],
   [".rs-lead", "soft"],
-  [".rs-film", "soft"],
   [".rs-main section > h2", "soft"],
   // Not the folded non-technical list: its items sit clipped to nothing until
   // opened, so the observer can miss them and they would stay invisible.
