@@ -4,7 +4,6 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameScramble from "./NameScramble"
-import FilmReel from "./FilmReel"
 import ResumeLink from "./ResumeLink"
 import ShortcutKeys from "./ShortcutKeys"
 import ThemeToggle from "./ThemeToggle"
@@ -17,6 +16,7 @@ import ProjectDemo from "./ProjectDemo"
 import ClickSounds from "./ClickSounds"
 import VisitorCount from "./VisitorCount"
 import Cursor from "./Cursor"
+import { startSmoothScroll } from "../effects/smoothScroll"
 import "../resume.css"
 import "../cursor.css"
 
@@ -60,6 +60,7 @@ export default function ResumePage() {
   useEffect(() => {
     document.title = `${c.profile.displayName} — ${c.profile.chineseName}`
   }, [])
+  useEffect(() => startSmoothScroll(), [])
   // The top edge only blurs once there is text scrolling under it.
   const [scrolled, setScrolled] = useState(false)
   // Non-technical experience starts folded away; its heading opens it.
@@ -105,7 +106,6 @@ export default function ResumePage() {
       <main className="rs-main">
         <div className="rs-intro">
           <NameScramble />
-          <FilmReel />
         </div>
         <p className="rs-lead">
           <PreviewLink className="rs-hl rs-hl-link" style={tint(UW_GOLD)} href={c.education.programUrl} preview={c.education.programPreview}>

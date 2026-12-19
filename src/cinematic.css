@@ -60,11 +60,19 @@
 .cine-reading { position: absolute; top: 17vh; bottom: 110px; left: 7.2vw; width: min(560px, 43vw); overflow: auto; overscroll-behavior: contain; padding: 0 22px 24px 0; scrollbar-width: none; }
 .cine-reading::-webkit-scrollbar { display: none; }
 .cine-reading[hidden], .cine-reading section[hidden] { display: none; }
-.cine-reading section:not([hidden]) { animation: cine-section-cut 150ms ease-out both; }
+/* A chapter's text eases in after the cut: the section lifts out of a soft
+   blur and its lines follow one after another. */
+.cine-reading section:not([hidden]) { animation: cine-section-cut .6s cubic-bezier(.16, 1, .3, 1) both; }
+.cine-reading section:not([hidden]) > * { animation: cine-line-in .7s cubic-bezier(.16, 1, .3, 1) both; }
+.cine-reading section:not([hidden]) > :nth-child(2) { animation-delay: 60ms; }
+.cine-reading section:not([hidden]) > :nth-child(3) { animation-delay: 120ms; }
+.cine-reading section:not([hidden]) > :nth-child(4) { animation-delay: 180ms; }
+.cine-reading section:not([hidden]) > :nth-child(n+5) { animation-delay: 240ms; }
 .cine-reading .cine-chapter-number { display: flex; align-items: center; gap: 10px; font: 10px/1.2 var(--font-label); letter-spacing: .12em; color: #d6d6d6; }
 .cine-chapter-number::before { content: ""; height: 1px; width: 28px; background: #b8b8b8; }
 .cine-chapter-number span { color: #646464; }
-@keyframes cine-section-cut { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes cine-section-cut { from { opacity: 0; transform: translateY(8px); filter: blur(6px); } to { opacity: 1; transform: translateY(0); filter: none; } }
+@keyframes cine-line-in { from { opacity: 0; translate: 0 14px; } }
 .cine-reading h2 { margin: 20px 0 25px; max-width: 500px; font-size: clamp(38px, 4.2vw, 67px); font-weight: 400; line-height: 1.02; letter-spacing: -.055em; outline: none; }
 .cine-reading h3 { margin-bottom: 8px; color: #f5f5f2; font-size: 21px; font-weight: 400; line-height: 1.25; letter-spacing: -.02em; }
 .cine-reading p { color: #bcbcb8; }
@@ -249,6 +257,7 @@
 
 /* Project clips. */
 .cine-project-video { display: block; width: min(100%, 300px); margin: 22px 0 4px; border: 1px solid #ffffff24; }
+@media (max-width: 560px) { .cine-project-video { width: 100%; } }
 .cine-ascii { position: relative; margin: 22px 0 4px !important; border: 1px solid #ffffff24; background: #000; cursor: ew-resize; touch-action: pan-y; }
 .cine-ascii video { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 .cine-ascii canvas { display: block; width: 100%; height: auto; }

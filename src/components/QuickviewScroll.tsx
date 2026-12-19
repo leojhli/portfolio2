@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
+import { afterIntro } from "../state/intro"
+import { smoothScrollTo } from "../effects/smoothScroll"
 
 // What arrives as the reader scrolls, and how. "soft" also comes out of a
 // blur; "pop" grows in. Lists reveal one item after another.
@@ -11,7 +13,6 @@ const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-main section > .rs-dash > li"],
   [".rs-entries > li"],
   [".rs-entries > li > p"],
-  [".rs-entries > li > .rs-try"],
   [".rs-main section > .rs-entry-head"],
   [".rs-main section > p:not(.rs-links)"],
   [".rs-skills > div"],
@@ -82,9 +83,12 @@ export default function QuickviewScroll() {
         },
         { rootMargin: "0px 0px -8% 0px", threshold: 0.12 },
       )
-      targets.forEach((element) => seen?.observe(element))
       pending = targets
     }
+    // Content starts arriving as the opening loader clears.
+    const stopWaiting = afterIntro(() => {
+      for (const element of pending) seen?.observe(element)
+    }, 200)
 
     // Progress, the current section, and the introduction's drift.
     let raf = 0
@@ -138,6 +142,7 @@ export default function QuickviewScroll() {
     for (const type of ["wheel", "touchstart", "keydown"])
       window.addEventListener(type, release, { passive: true })
     return () => {
+      stopWaiting()
       seen?.disconnect()
       window.cancelAnimationFrame(raf)
       window.removeEventListener("scroll", schedule)
@@ -214,7 +219,8 @@ export default function QuickviewScroll() {
                     event.preventDefault()
                     chosen.current = i
                     setActive(i)
-                    document.getElementById(section.id)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })
+                    const target = document.getElementById(section.id)?.closest("section")
+                    if (target) smoothScrollTo(target)
                   }}
                 >
                   <span className="rs-index-tick" />
@@ -222,9 +228,38 @@ export default function QuickviewScroll() {
                 </a>
               </li>
             ))}
+            <FilmEntry />
           </ol>
         </nav>
       )}
     </>
+  )
+}
+
+/** Last in the index: the way into the film. Pointing at it or tabbing to it
+ *  opens a small frame that plays the film's opening; it stops when you leave.
+ *  With reduced motion the frame holds a still instead. */
+function FilmEntry() {
+  const video = useRef<HTMLVideoElement>(null)
+  const play = () => {
+    const v = video.current
+    if (!v || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    v.play?.()?.catch?.(() => {})
+  }
+  const stop = () => video.current?.pause?.()
+  return (
+    <li className="rs-index-film" onPointerEnter={play} onPointerLeave={stop} onFocus={play} onBlur={stop}>
+      <a href="/film" aria-label="Something Cool: watch the film version">
+        <span className="rs-index-play" aria-hidden="true">
+          <svg width="7" height="9" viewBox="0 0 7 9">
+            <path d="M0 0 7 4.5 0 9Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span className="rs-index-label">Something Cool</span>
+      </a>
+      <span className="rs-index-peek" aria-hidden="true">
+        <video ref={video} src="/film/film-peek.mp4" poster="/film/film-peek.webp" muted loop playsInline preload="none" />
+      </span>
+    </li>
   )
 }

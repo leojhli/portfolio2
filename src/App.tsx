@@ -6,6 +6,8 @@ import { ASCII_MIRROR_EVENT } from './state/commands'
 import { getContent } from './content/data'
 import { AudioProvider } from './state/audio'
 import { PreferencesProvider } from './state/preferences'
+import { introReady } from './state/intro'
+import { smoothScrollTo } from './effects/smoothScroll'
 import './modes.css'
 
 // 'lost' is the 404 page, for any address the site does not have.
@@ -50,6 +52,13 @@ const viewTransition = (): ViewTransitionStart | undefined => {
   if (typeof start !== 'function') return undefined
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined
   return start.bind(document)
+}
+
+// Mounts with the first view, once its code has arrived, and lets the opening
+// loader finish.
+function IntroReady() {
+  useEffect(() => introReady(), [])
+  return null
 }
 
 export default function App() {
@@ -148,7 +157,7 @@ export default function App() {
       event.preventDefault()
       // The home link on the home page goes back to the top.
       if (modeOf(url.pathname) === current.current) {
-        window.scrollTo?.({ top: 0, behavior: 'smooth' })
+        smoothScrollTo(0)
         return
       }
       origin.current = { x: event.clientX, y: event.clientY }
@@ -186,6 +195,7 @@ export default function App() {
       <AudioProvider tracks={getContent().tracks}>
         <Suspense fallback={null}>
           <View />
+          <IntroReady />
         </Suspense>
         <CommandMenu mode={mode} go={navigate} prefetch={prefetchMode} />
         {mirror && (
