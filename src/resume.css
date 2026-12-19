@@ -508,18 +508,19 @@ a.rs-hl-link:hover { color: var(--accent); }
 .rs-demo[data-open="true"] .rs-demo-body { grid-template-rows: 1fr; opacity: 1; }
 .rs-demo-body > div { padding: 10px 0 0 18px; }
 .rs-demo video { display: block; width: auto; max-width: min(100%, 420px); height: auto; max-height: 300px; border-radius: 8px; border: 1px solid var(--rs-line); background: var(--rs-bg); }
-.rs-demo .cine-ascii { position: relative; max-width: 420px; margin: 0; overflow: hidden; border-radius: 8px; border: 1px solid var(--rs-line); background: #000; }
+.rs-demo .cine-ascii { position: relative; max-width: 420px; margin: 0; overflow: hidden; border-radius: 8px; border: 1px solid var(--rs-line); background: var(--rs-bg); }
 .rs-demo .cine-ascii video { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .rs-demo .cine-ascii canvas { display: block; width: 100%; height: auto; }
 .rs-demo .cine-ascii figcaption { display: none; }
 @media (min-width: 1240px) {
-  .rs-demo { position: absolute; top: 14px; left: calc(100% + 48px); display: block; width: 260px; }
-  .rs-entries > li:first-child .rs-demo { top: 0; }
+  /* Beside the bullets: level with the first one and no taller than the list
+     (ProjectDemo measures both). */
+  .rs-demo { position: absolute; top: var(--demo-top, 40px); left: calc(100% + 48px); display: block; width: 280px; height: var(--demo-h, 180px); }
   .rs-demo-toggle { display: none; }
-  .rs-demo-body { display: block; opacity: 1; }
-  .rs-demo-body > div { padding: 0; }
-  .rs-demo video { max-width: 100%; max-height: 210px; }
-  .rs-demo .cine-ascii { max-width: none; }
+  .rs-demo-body, .rs-demo-body > div { display: flex; align-items: flex-start; height: 100%; opacity: 1; }
+  .rs-demo-body > div { padding: 0; width: 100%; }
+  .rs-demo video { max-width: 100%; max-height: 100%; }
+  .rs-demo .cine-ascii { width: min(100%, calc(var(--demo-h, 180px) * 16 / 9)); max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) { .rs-demo-body { transition: none; } }
 @media print { .rs-demo { display: none !important; } }

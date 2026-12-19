@@ -1,19 +1,26 @@
 import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { createPortal } from "react-dom"
+import { useQuickDark } from "../state/quickTheme"
 
 const AsciiPreview = lazy(() => import("./AsciiPreview"))
+
+/** A clip's file for the colour scheme in effect: its dark copy on a dark page, when it has one. */
+export const clipFor = (preview: PreviewSpec, dark: boolean) =>
+  preview.kind === "video" || preview.kind === "demo"
+    ? { src: (dark && preview.darkSrc) || preview.src, poster: (dark && preview.darkPoster) || preview.poster }
+    : { src: preview.src, poster: undefined }
 
 export type PreviewSpec =
   | { kind: "image"; src: string; caption?: string }
   | { kind: "logo"; src: string; caption?: string }
-  | { kind: "video"; src: string; poster?: string; caption?: string }
-  | { kind: "demo"; src: string; poster?: string; caption?: string }
+  | { kind: "video"; src: string; poster?: string; darkSrc?: string; darkPoster?: string; caption?: string }
+  | { kind: "demo"; src: string; poster?: string; darkSrc?: string; darkPoster?: string; caption?: string }
   | { kind: "ascii"; src: string; caption?: string }
 
 const SIZE: Record<PreviewSpec["kind"], [number, number]> = {
   image: [248, 155],
   logo: [150, 150],
-  video: [200, 280],
+  video: [240, 240],
   demo: [320, 200],
   ascii: [288, 162],
 }
@@ -37,13 +44,15 @@ export default function PreviewLink({
   children: ReactNode
 }) {
   const anchor = useRef<HTMLAnchorElement>(null)
+  const dark = useQuickDark()
+  const clip = preview ? clipFor(preview, dark) : null
   const [card, setCard] = useState<{ x: number; y: number; below: boolean; lean: number } | null>(null)
   const external = /^https?:/.test(href)
   // Load the picture ahead of time so the card is never empty when it opens.
   useEffect(() => {
     if (preview && (preview.kind === "image" || preview.kind === "logo")) new Image().src = preview.src
-    if (preview && (preview.kind === "video" || preview.kind === "demo") && preview.poster) new Image().src = preview.poster
-  }, [preview])
+    if (clip?.poster) new Image().src = clip.poster
+  }, [preview, clip?.poster])
   // Clips and the ASCII renderer start loading as the pointer arrives, so the
   // card opens already playing.
   const warm = useRef(false)
@@ -52,7 +61,7 @@ export default function PreviewLink({
     warm.current = true
     if (preview.kind === "ascii") void import("./AsciiPreview")
     else if (preview.kind === "video" || preview.kind === "demo")
-      void fetch(preview.src, { priority: "low" } as RequestInit).catch(() => {})
+      void fetch(clipFor(preview, dark).src, { priority: "low" } as RequestInit).catch(() => {})
   }
   const link = (
     <a
@@ -112,11 +121,11 @@ export default function PreviewLink({
             {preview.kind === "image" && <img src={preview.src} alt="" width={width} height={height} />}
             {preview.kind === "logo" && <img src={preview.src} alt="" width={width} height={height} />}
             {(preview.kind === "video" || preview.kind === "demo") && (
-              <video src={preview.src} poster={preview.poster} muted loop playsInline autoPlay />
+              <video src={clip!.src} poster={clip!.poster} muted loop playsInline autoPlay />
             )}
             {preview.kind === "ascii" && (
               <Suspense fallback={null}>
-                <AsciiPreview src={preview.src} />
+                <AsciiPreview src={preview.src} light={!dark} />
               </Suspense>
             )}
           </span>
