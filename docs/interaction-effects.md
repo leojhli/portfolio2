@@ -40,7 +40,7 @@ Captures are bounded to 272x272px regions on stable 64px tiles. A 2px grid fits 
 
 ## Themes, controls and media
 
-Hanken Grotesk is used throughout Dynamic mode. ASCII samples text shapes and draws its character art with Geist Mono. Text links retain animated hairlines. Header/footer separator rules remain absent.
+Manrope is used throughout Dynamic mode. ASCII samples text shapes and draws its character art with Geist Mono. Text links retain animated hairlines. Header/footer separator rules remain absent.
 
 Exactly three themes are available: Ink (default, near-black and subtle ice-blue/periwinkle), Paper (warm white, cobalt/sky/lavender), and Electric Blue (navy-black with stronger blue/cyan/indigo). Both minimal themes retain color. A single `pf.v4.theme` choice replaces separate appearance/palette selections. Legacy light preferences migrate to Paper, dark minimal choices to Ink, and colorful dark choices to Electric Blue. Valid new choices take precedence.
 
