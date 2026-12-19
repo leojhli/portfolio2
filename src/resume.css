@@ -466,7 +466,11 @@ a.rs-hl-link:hover { color: var(--accent); }
    "Watch demo" button under the bullets. */
 .rs-demo { margin: 0; }
 .rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) { display: inline-block; }
-.rs-entries > li > .rs-try + .rs-demo .rs-demo-toggle { margin-left: 8px; }
+/* The two buttons sit side by side; on a narrow phone the second wraps to its
+   own line, so it keeps the usual 18px indent and the first gives back the gap. */
+.rs-entries > li > .rs-try:has(+ .rs-demo) { margin-right: -10px; }
+/* Easier to hit with a thumb. */
+@media (pointer: coarse) { .rs-try, .rs-demo-toggle { padding: 8px 13px; } }
 .rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) .rs-demo-body { display: none; }
 .rs-demo-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .25s ease; }
 .rs-demo-body > * { min-height: 0; overflow: hidden; }
