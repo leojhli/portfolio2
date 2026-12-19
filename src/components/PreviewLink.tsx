@@ -13,7 +13,7 @@ export type PreviewSpec =
 const SIZE: Record<PreviewSpec["kind"], [number, number]> = {
   image: [248, 155],
   logo: [150, 150],
-  video: [200, 280],
+  video: [240, 240],
   demo: [320, 200],
   ascii: [288, 162],
 }

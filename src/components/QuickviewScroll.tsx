@@ -14,7 +14,6 @@ const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-fold-inner > .rs-dash > li"],
   [".rs-entries > li"],
   [".rs-entries > li .rs-fold-inner > p"],
-  [".rs-entries > li .rs-fold-inner > .rs-try"],
   [".rs-fold-inner > .rs-entry-head"],
   [".rs-fold-inner > p:not(.rs-links)"],
   [".rs-links > a", "pop"],

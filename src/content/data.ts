@@ -33,19 +33,6 @@ export type Experience = {
 }
 /** 3D landmark that stands for a project on the Projects planet. */
 export type Landmark = "lighthouse" | "observatory" | "rocket" | "windmill" | "antenna"
-/** A short, silent, text-free loop beside a project on Quickview, rendered
- *  from demos/ with Remotion. `base` + "-light.mp4" / "-dark.mp4" (and .webp
- *  posters) follow the visitor's colour scheme. */
-export type DemoClip = {
-  base: string
-  /** What the loop shows, for screen readers. */
-  label: string
-}
-/** A full demo video with sound, opened from a button (loaded only on open). */
-export type DemoVideo = {
-  src: string
-  poster?: string
-}
 export type Project = {
   id: string
   landmark?: Landmark
@@ -66,8 +53,6 @@ export type Project = {
   mediaLabel?: string
   repoUrl?: string
   liveUrl?: string
-  demoClip?: DemoClip
-  demoVideo?: DemoVideo
   /** Hackathon or event the project was built at, shown as a small tag by the title. */
   event?: string
 }
@@ -217,10 +202,6 @@ const content = {
   projects: [
     {
       id: "betago",
-      demoClip: {
-        base: "/projects/demos/betago",
-        label: "A Go board filling up, a ring marking each point the search picks before the stone lands.",
-      },
       landmark: "lighthouse",
       title: "BetaGo",
       accent: "#45ac7b",
@@ -241,10 +222,6 @@ const content = {
     },
     {
       id: "video-to-ascii",
-      demoClip: {
-        base: "/projects/demos/video-to-ascii",
-        label: "A soft shape drifting behind a sweeping divider, drawn smoothly on one side and in text glyphs on the other.",
-      },
       landmark: "observatory",
       title: "Video to ASCII",
       accent: "#00aab8",
@@ -263,14 +240,10 @@ const content = {
     },
     {
       id: "did-you-even-listen",
-      demoClip: {
-        base: "/projects/demos/did-you-even-listen",
-        label: "A lecture drawn as a dotted spectrogram while a pen takes notes underneath; the stretches the notes skip light up and get bracketed.",
-      },
       preview: { kind: "demo", src: "/projects/product/did-you-even-listen.mp4", poster: "/projects/product/did-you-even-listen.webp", caption: "Did You Even Listen in Obsidian" },
-      video: "/projects/demos/did-you-even-listen-dark.mp4",
-      poster: "/projects/demos/did-you-even-listen-dark.webp",
-      mediaLabel: "A lecture drawn as a dotted spectrogram while a pen takes notes underneath; the stretches the notes skip light up and get bracketed.",
+      video: "/projects/product/did-you-even-listen.mp4",
+      poster: "/projects/product/did-you-even-listen.webp",
+      mediaLabel: "Did You Even Listen running in Obsidian.",
       landmark: "rocket",
       title: "Did You Even Listen",
       event: "EurekaHacks",
@@ -287,14 +260,10 @@ const content = {
     },
     {
       id: "scriba",
-      demoClip: {
-        base: "/projects/demos/scriba",
-        label: "Two pitch tracks, the speaker's and the learner's, matched point by point with dynamic time warping as the path steps through the cost grid.",
-      },
-      preview: { kind: "demo", src: "/projects/product/scriba.mp4", poster: "/projects/product/scriba.webp", caption: "Scriba on a paused video" },
-      video: "/projects/demos/scriba-dark.mp4",
-      poster: "/projects/demos/scriba-dark.webp",
-      mediaLabel: "Two pitch tracks, the speaker's and the learner's, matched point by point with dynamic time warping as the path steps through the cost grid.",
+      preview: { kind: "demo", src: "/projects/scriba-demo-loop.mp4", poster: "/projects/scriba-demo-loop.webp", caption: "Scriba demo" },
+      video: "/projects/scriba-demo-loop.mp4",
+      poster: "/projects/scriba-demo-loop.webp",
+      mediaLabel: "The Scriba demo video.",
       landmark: "windmill",
       title: "Scriba",
       event: "YC Hackathon",
@@ -308,18 +277,13 @@ const content = {
         "Developed shadowing feedback that scores pronunciation word by word and compares intonation using YIN pitch tracking and DTW-aligned pitch curves in under 250 ms per take; validated with 119 unit tests.",
       ],
       repoUrl: "https://github.com/leojhli/Scriba",
-      demoVideo: { src: "/projects/scriba-demo.mp4", poster: "/projects/scriba-demo.jpg" },
     },
     {
       id: "roboflow-frame-timing",
-      demoClip: {
-        base: "/projects/demos/roboflow-frame-timing",
-        label: "The benchmark's frame log as a logic analyzer: bursts of camera frames tied to the moment each result comes out, default buffer above and WAIT filling below.",
-      },
       preview: { kind: "demo", src: "/projects/product/roboflow-frame-timing.mp4", poster: "/projects/product/roboflow-frame-timing.webp", caption: "auto + WAIT on a bursty camera" },
-      video: "/projects/demos/roboflow-frame-timing-dark.mp4",
-      poster: "/projects/demos/roboflow-frame-timing-dark.webp",
-      mediaLabel: "The benchmark's frame log as a logic analyzer: bursts of camera frames tied to the moment each result comes out, default buffer above and WAIT filling below.",
+      video: "/projects/product/roboflow-frame-timing.mp4",
+      poster: "/projects/product/roboflow-frame-timing.webp",
+      mediaLabel: "The benchmark comparing auto mode with WAIT buffer filling on a bursty camera.",
       landmark: "antenna",
       title: "Uneven Cameras vs. Roboflow Inference",
       accent: "#7991df",
