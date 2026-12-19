@@ -121,15 +121,12 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
 .rs-entry-head h3 > a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .rs-date { flex: none; color: var(--rs-muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .rs-tech { font: 11px/1.4 var(--font-label); }
-.rs-entries p, .rs-main section > p { color: var(--rs-fg); }
+.rs-entries p, .rs-fold-inner > p { color: var(--rs-fg); }
 .rs-entries p + p { margin-top: 6px; }
 .rs-entries p { position: relative; padding-left: 18px; }
 .rs-entries p::before { content: "–"; position: absolute; left: 0; color: var(--rs-muted); }
-.rs-main section > p + p { margin-top: 4px; }
+.rs-fold-inner > p + p { margin-top: 4px; }
 
-.rs-skills > div { display: grid; grid-template-columns: 110px 1fr; gap: 12px; }
-.rs-skills > div + div { margin-top: 6px; }
-.rs-skills dt { color: var(--rs-muted); }
 
 .rs-links { display: flex; flex-wrap: wrap; gap: 6px 20px; }
 .rs-links a { text-decoration: underline; text-decoration-color: var(--rs-line); text-underline-offset: 5px; }
@@ -144,7 +141,6 @@ a.rs-org:hover { box-shadow: inset 0 0 0 1px var(--rs-muted); }
   .rs-main { padding-top: 40px; }
   .rs-main h1 { font-size: 28px; }
   .rs-entry-head { flex-direction: column; gap: 2px; }
-  .rs-skills > div { grid-template-columns: 1fr; gap: 0; }
   .rs-org { white-space: normal; }
 }
 @media print {
@@ -182,11 +178,11 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 #rs-experience { --h2: #9b85d7; }
 #rs-projects { --h2: #00aab8; }
 #rs-education { --h2: #bc8c30; }
-#rs-skills { --h2: #4e9cda; }
 #rs-contact { --h2: #ce7499; }
 #rs-other-work { --h2: #d08a4e; }
 
-/* Non-technical experience: folded away until its heading is pressed. */
+/* Every section folds: its heading is a button, and the body eases shut.
+   Non-Technical sits inside Experience's body, so it closes along with it. */
 .rs-fold { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
 .rs-fold-chevron { color: var(--rs-muted); transition: transform .45s cubic-bezier(.16, 1, .3, 1), color .15s ease; }
 .rs-fold:hover .rs-fold-chevron { color: var(--rs-fg); }
@@ -194,10 +190,35 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 .rs-fold-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s cubic-bezier(.16, 1, .3, 1), opacity .4s ease; }
 .rs-fold-body > * { min-height: 0; overflow: hidden; }
 .rs-fold-body[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
-#rs-other-work-list .rs-org { margin: 2px 0; }
+/* The gap under a heading closes with its section. */
+.rs-main :is(h2, .rs-subhead) { transition: margin-bottom .55s cubic-bezier(.16, 1, .3, 1); }
+.rs-main :is(h2, .rs-subhead)[data-open="false"] { margin-bottom: 0; }
+/* Room so focus rings aren't clipped while a fold moves; once it has
+   settled open nothing is clipped, so accent bars and side clips show. */
+.rs-fold-body > * { padding: 4px; margin: -4px; }
+.rs-fold-body[data-settled] > * { overflow: visible; }
+@media print { .rs-fold-body > * { overflow: visible; } }
+.rs-sub { margin-top: 24px; }
+.rs-main .rs-subhead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font: 500 11px/1.2 var(--font-label); letter-spacing: .14em; text-transform: uppercase; color: var(--rs-fg); }
+.rs-main .rs-subhead::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--h2); }
+#rs-other-work-body .rs-org { margin: 2px 0; }
+/* Each experience and project folds from its heading row. */
+.rs-entry-fold { cursor: pointer; transition: margin-bottom .55s cubic-bezier(.16, 1, .3, 1); }
+.rs-entries > li[data-open="false"] .rs-entry-fold { margin-bottom: 0; }
+.rs-entry-toggle { margin-left: 8px; vertical-align: middle; }
+.rs-entry-fold:hover .rs-fold-chevron { color: var(--rs-fg); }
+/* A project's side clip goes with its bullets. */
+.rs-entries > li[data-open="false"] .rs-demo { visibility: hidden; opacity: 0; }
+.rs-demo { transition: opacity .4s ease, visibility .4s; }
 .rs-dash > li.rs-dated { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 @media (max-width: 560px) { .rs-dash > li.rs-dated { flex-direction: column; gap: 2px; } }
-@media (prefers-reduced-motion: reduce) { .rs-fold-body, .rs-fold-chevron { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-fold-body, .rs-fold-chevron, .rs-main :is(h2, .rs-subhead), .rs-entry-fold, .rs-demo { transition: none; } }
+/* On paper every section prints open. */
+@media print {
+  .rs-fold-body { grid-template-rows: 1fr; opacity: 1; }
+  .rs-main :is(h2, .rs-subhead)[data-open="false"] { margin-bottom: 14px; }
+  .rs-fold-chevron { display: none; }
+}
 
 .rs-dash li::before { color: var(--accent); font-weight: 700; }
 .rs-entries > li { position: relative; }
@@ -212,9 +233,6 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 .rs-entries .rs-entry-head h3 > .pv-wrap > a:not(.rs-org):hover { color: var(--accent); text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
 .rs-tech { color: var(--rs-muted); }
 
-.rs-skills dd { display: flex; flex-wrap: wrap; gap: 6px; }
-.rs-skill { padding: 1px 8px; border-radius: 999px; font-size: 13px; background: var(--rs-chip); border: 1px solid var(--rs-line); }
-.rs-skills dt { color: var(--accent); }
 
 .rs-top nav a[aria-current] { text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; }
 .rs-foot a:hover { color: var(--accent); }
@@ -314,19 +332,19 @@ a.rs-hl-link:hover { color: var(--accent); }
 @supports (animation-timeline: view()) {
   .rs-page[data-fx="move"] .rs-entries > li {
     animation: rs-depth linear both;
+    transform-origin: left center;
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
   }
   .rs-page[data-fx="move"] .rs-main section > h2 {
     animation: rs-track linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 40%;
+    animation-range: entry 0% entry 100%;
   }
-  .rs-page[data-fx="move"] .rs-skills > div,
   .rs-page[data-fx="move"] .rs-dash > li {
     animation: rs-slide linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 35%;
+    animation-range: entry 0% entry 100%;
   }
 }
 @keyframes rs-depth {
@@ -499,8 +517,8 @@ a.rs-hl-link:hover { color: var(--accent); }
 /* Hackathon tag next to a project title. */
 .rs-event { display: inline-block; margin-left: 10px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--rs-muted) 45%, transparent); border-radius: 999px; color: var(--rs-muted); font: 500 10.5px/1.5 var(--font-label); letter-spacing: .02em; vertical-align: 2px; white-space: nowrap; }
 @media (min-width: 561px) {
-  /* Keep the title and its tag on one line; let a long tech list wrap instead. */
-  .rs-entries .rs-entry-head h3:has(.rs-event) { flex: none; }
+  /* Keep the title, its tag and its fold chevron on one line; let a long tech list wrap instead. */
+  .rs-entries .rs-entry-head:has(.rs-tech) h3 { flex: none; }
   .rs-entries .rs-entry-head .rs-tech { flex: 0 1 auto; min-width: 0; text-align: right; }
 }
 
