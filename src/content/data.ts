@@ -303,7 +303,7 @@ const content = {
         "A Chrome extension and Wasp app that turn any YouTube video in the language you're learning into study material. Pause and a hand-sketched scroll slides in with a Claude translation, grammar and slang notes, an isolated dialogue clip and a voiced summary. Every paused line becomes a flashcard with shadowing practice.",
       technologies: ["TypeScript", "Chrome Extension", "Wasp", "Claude", "ElevenLabs", "three.js"],
       points: [
-        "Built a Chrome extension and Wasp app (ElevenLabs hackathon) that explains any paused YouTube line: it streams Claude's structured JSON and starts TTS once the summary parses (~1.5 s vs. 4–6 s).",
+        "Built a Chrome extension and Wasp app (YC Hackathon) that explains any paused YouTube line: it streams Claude's structured JSON and starts TTS once the summary parses (~1.5 s vs. 4–6 s).",
         "Built an audio pipeline (yt-dlp, ffmpeg, ElevenLabs Scribe and Voice Isolator), cutting video processing from over 60 s to 14 s (4.6×) by copying the AAC track instead of re-encoding it.",
         "Developed shadowing feedback that scores pronunciation word by word and compares intonation using YIN pitch tracking and DTW-aligned pitch curves in under 250 ms per take; validated with 119 unit tests.",
       ],
