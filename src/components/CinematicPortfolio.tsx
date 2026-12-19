@@ -19,7 +19,6 @@ import ContactIcon from "./ContactIcon"
 import { createCloisterAudio, type CloisterAudio } from "../effects/cloisterAudio"
 import type { SceneSound } from "../effects/cloisterFoley"
 import "../cinematic.css"
-import DemoVideo from "./DemoVideo"
 
 export type CinematicPhase = "loading" | "playing" | "paused" | "reading" | "aerial" | "fallback"
 
@@ -649,6 +648,11 @@ export default function CinematicPortfolio() {
                       <h3>
                         {item.title}
                         {item.event && <span className="cine-project-event">Built @ {item.event}</span>}
+                        {item.demo === "ascii" && (
+                          <button type="button" className="cine-try" onClick={openAsciiMirror}>
+                            Try it live on your camera →
+                          </button>
+                        )}
                       </h3>
                       {isFilled(item.summary) && <p>{item.summary}</p>}
                       {item.image && (
@@ -659,12 +663,7 @@ export default function CinematicPortfolio() {
                         reading &&
                         story.segment === 1 &&
                         (item.demo === "ascii" ? (
-                          <>
-                            <AsciiPreview src={item.video} />
-                            <button type="button" className="cine-try" onClick={openAsciiMirror}>
-                              Try it on your camera →
-                            </button>
-                          </>
+                          <AsciiPreview src={item.video} />
                         ) : (
                           <video
                             className="cine-project-video"
@@ -692,14 +691,6 @@ export default function CinematicPortfolio() {
                           >
                             View source ↗
                           </a>
-                        )}
-                        {item.demoVideo && (
-                          <DemoVideo
-                            className="cine-demo-link"
-                            video={item.demoVideo}
-                            title={item.title}
-                            label="Watch the demo ▶"
-                          />
                         )}
                         {item.liveUrl && (
                           <a

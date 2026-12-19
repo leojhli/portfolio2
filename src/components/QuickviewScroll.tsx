@@ -13,7 +13,6 @@ const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-main section > .rs-dash > li"],
   [".rs-entries > li"],
   [".rs-entries > li > p"],
-  [".rs-entries > li > .rs-try"],
   [".rs-main section > .rs-entry-head"],
   [".rs-main section > p:not(.rs-links)"],
   [".rs-skills > div"],
