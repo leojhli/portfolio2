@@ -5,7 +5,6 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameScramble from "./NameScramble"
-import FilmReel from "./FilmReel"
 import ResumeLink from "./ResumeLink"
 import ShortcutKeys from "./ShortcutKeys"
 import ThemeToggle from "./ThemeToggle"
@@ -106,7 +105,6 @@ export default function ResumePage() {
       <main className="rs-main">
         <div className="rs-intro">
           <NameScramble />
-          <FilmReel />
         </div>
         <p className="rs-lead">
           <PreviewLink className="rs-hl rs-hl-link" style={tint(UW_GOLD)} href={c.education.programUrl} preview={c.education.programPreview}>
