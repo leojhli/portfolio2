@@ -1,6 +1,6 @@
 import { Decrypt } from "./TextFx"
 import { openAsciiMirror } from "../state/commands"
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameScramble from "./NameScramble"
@@ -17,6 +17,7 @@ import ClickSounds from "./ClickSounds"
 import VisitorCount from "./VisitorCount"
 import Cursor from "./Cursor"
 import { startSmoothScroll } from "../effects/smoothScroll"
+import { OPEN_SECTION } from "../state/sections"
 import "../resume.css"
 import "../cursor.css"
 
@@ -27,7 +28,6 @@ const contacts = c.contacts.filter((item) => item.href && item.id !== "resume")
 
 const UW_GOLD = "#bc8c30"
 const tint = (accent?: string) => (accent ? ({ "--accent": accent } as CSSProperties) : undefined)
-const SKILL_COLOURS: Record<string, string> = { Languages: "#4e9cda", Frameworks: "#9b85d7", Platforms: "#45ac7b" }
 // Each link gets a colour from the page palette.
 const CONTACT_COLOURS: Record<string, string> = {
   email: "#bc8c30",
@@ -55,6 +55,134 @@ function Org({ item }: { item: Pick<Experience, "organization" | "logo" | "url" 
   )
 }
 
+const Chevron = () => (
+  <svg className="rs-fold-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+    <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+  </svg>
+)
+
+/**
+ * Shared by every fold. While a fold is shut or moving, its content is
+ * clipped; once fully open the clip comes off (data-settled), so accent bars
+ * and the clips in the right margin can sit outside the column. Content that
+ * never got to scroll into view while folded is shown as the fold opens.
+ */
+function useFold(open: boolean) {
+  const body = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
+  useEffect(() => {
+    const element = body.current
+    if (!element) return
+    const initial = first.current
+    first.current = false
+    if (!open) {
+      delete element.dataset.settled
+      return
+    }
+    if (!initial) {
+      const waiting = element.querySelectorAll<HTMLElement>("[data-reveal]:not([data-shown])")
+      waiting.forEach((item, i) => {
+        item.style.setProperty("--d", `${Math.min(i, 10) * 50}ms`)
+        item.dataset.shown = ""
+      })
+    }
+    const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+    if (initial || still) {
+      element.dataset.settled = ""
+      return
+    }
+    const settle = () => {
+      element.dataset.settled = ""
+    }
+    const done = (event: TransitionEvent) => {
+      if (event.target === element && event.propertyName === "grid-template-rows") settle()
+    }
+    element.addEventListener("transitionend", done)
+    const fallback = window.setTimeout(settle, 700)
+    return () => {
+      element.removeEventListener("transitionend", done)
+      window.clearTimeout(fallback)
+    }
+  }, [open])
+  return body
+}
+
+/**
+ * One experience or project. Its heading row opens and closes the bullets
+ * (and any demo) below it; links in the row still just open.
+ */
+function Entry({ id, accent, title, meta, children }: { id: string; accent?: string; title: ReactNode; meta: ReactNode; children: ReactNode }) {
+  const [open, setOpen] = useState(true)
+  const body = useFold(open)
+  const toggle = () => setOpen((o) => !o)
+  return (
+    <li style={tint(accent)} data-open={open}>
+      <div
+        className="rs-entry-head rs-entry-fold"
+        onClick={(event) => {
+          if (!(event.target as HTMLElement).closest("a, button")) toggle()
+        }}
+      >
+        <h3>
+          {title}
+          <button
+            type="button"
+            className="rs-fold rs-entry-toggle"
+            aria-expanded={open}
+            aria-controls={`${id}-body`}
+            aria-label={open ? "Hide details" : "Show details"}
+            onClick={toggle}
+          >
+            <Chevron />
+          </button>
+        </h3>
+        {meta}
+      </div>
+      <div ref={body} id={`${id}-body`} className="rs-fold-body" data-open={open} inert={!open}>
+        <div className="rs-fold-inner">{children}</div>
+      </div>
+    </li>
+  )
+}
+
+/**
+ * A section heading that folds its content away. The heading is a button;
+ * the body eases shut (instantly with reduced motion) and is inert while
+ * closed. Anything nested inside, like Non-Technical inside Experience,
+ * closes with it.
+ */
+function Fold({
+  id,
+  label,
+  open,
+  onToggle,
+  sub = false,
+  children,
+}: {
+  id: string
+  label: string
+  open: boolean
+  onToggle: () => void
+  sub?: boolean
+  children: ReactNode
+}) {
+  const body = useFold(open)
+  const Heading = sub ? "h3" : "h2"
+  return (
+    <>
+      <Heading id={id} className={sub ? "rs-subhead" : undefined} data-index={sub ? "off" : undefined} data-open={open}>
+        <button type="button" className="rs-fold" aria-expanded={open} aria-controls={`${id}-body`} onClick={onToggle}>
+          <Decrypt text={label} />
+          <Chevron />
+        </button>
+      </Heading>
+      <div ref={body} id={`${id}-body`} className="rs-fold-body" data-open={open} inert={!open}>
+        <div className="rs-fold-inner">{children}</div>
+      </div>
+    </>
+  )
+}
+
 /** Quickview: everything on one quiet page, with no film or waiting. */
 export default function ResumePage() {
   useEffect(() => {
@@ -63,8 +191,23 @@ export default function ResumePage() {
   useEffect(() => startSmoothScroll(), [])
   // The top edge only blurs once there is text scrolling under it.
   const [scrolled, setScrolled] = useState(false)
-  // Non-technical experience starts folded away; its heading opens it.
-  const [otherOpen, setOtherOpen] = useState(false)
+  // Every section can fold away. All start open except Non-Technical, which
+  // lives inside Experience and waits for its own heading to be pressed.
+  const [folds, setFolds] = useState<Record<string, boolean>>({})
+  const isOpen = (id: string) => folds[id] ?? id !== "rs-other-work"
+  const fold = (id: string) => ({
+    id,
+    open: isOpen(id),
+    onToggle: () => setFolds((all) => ({ ...all, [id]: !(all[id] ?? id !== "rs-other-work") })),
+  })
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail
+      setFolds((all) => ({ ...all, [id]: true }))
+    }
+    window.addEventListener(OPEN_SECTION, open)
+    return () => window.removeEventListener(OPEN_SECTION, open)
+  }, [])
   useEffect(() => {
     const check = () => setScrolled(window.scrollY > 24)
     check()
@@ -124,174 +267,140 @@ export default function ResumePage() {
         </p>
 
         <section aria-labelledby="rs-now">
-          <h2 id="rs-now">
-            <Decrypt text="Currently" />
-          </h2>
-          <ul className="rs-dash">
-            {current.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
-                {item.role.toLowerCase()} @ <Org item={item} />
-                <span className="rs-muted">
-                  , <Rich text={item.summary.charAt(0).toLowerCase() + item.summary.slice(1)} accent={item.accent} />
-                </span>
-              </li>
-            ))}
-          </ul>
+          <Fold {...fold("rs-now")} label="Currently">
+            <ul className="rs-dash">
+              {current.map((item) => (
+                <li key={item.id} style={tint(item.accent)}>
+                  {item.role.toLowerCase()} @ <Org item={item} />
+                  <span className="rs-muted">
+                    , <Rich text={item.summary.charAt(0).toLowerCase() + item.summary.slice(1)} accent={item.accent} />
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Fold>
         </section>
 
         <section aria-labelledby="rs-experience">
-          <h2 id="rs-experience">
-            <Decrypt text="Experience" />
-          </h2>
-          <ol className="rs-entries">
-            {c.experience.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
-                <div className="rs-entry-head">
-                  <h3>
-                    {item.role} @ <Org item={item} />
-                  </h3>
-                  <span className="rs-date">{item.dates}</span>
-                </div>
-                {(item.points.length ? item.points : [item.summary])
-                  .filter(filled)
-                  .map((point) => (
+          <Fold {...fold("rs-experience")} label="Experience">
+            <ol className="rs-entries">
+              {c.experience.map((item) => (
+                <Entry
+                  key={item.id}
+                  id={`rs-exp-${item.id}`}
+                  accent={item.accent}
+                  title={
+                    <>
+                      {item.role} @ <Org item={item} />
+                    </>
+                  }
+                  meta={<span className="rs-date">{item.dates}</span>}
+                >
+                  {(item.points.length ? item.points : [item.summary])
+                    .filter(filled)
+                    .map((point) => (
+                      <p key={point}>
+                        <Rich text={point} accent={item.accent} />
+                      </p>
+                    ))}
+                </Entry>
+              ))}
+            </ol>
+            <div className="rs-sub" role="group" aria-labelledby="rs-other-work">
+              <Fold {...fold("rs-other-work")} label="Non-Technical Experience" sub>
+                <ul className="rs-dash">
+                  {c.nonTechnical.map((item) => (
+                    <li key={item.id} className="rs-dated" style={tint(item.accent)}>
+                      <span>
+                        {item.role} @ <Org item={item} />
+                      </span>
+                      <span className="rs-date">{item.dates}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
+            </div>
+          </Fold>
+        </section>
+
+        <section aria-labelledby="rs-projects">
+          <Fold {...fold("rs-projects")} label="Projects">
+            <ol className="rs-entries">
+              {c.projects.map((item) => (
+                <Entry
+                  key={item.id}
+                  id={`rs-project-${item.id}`}
+                  accent={item.accent}
+                  title={
+                    <>
+                      {item.repoUrl ? (
+                        <PreviewLink className="rs-org" style={tint(item.accent)} href={item.repoUrl} preview={item.preview}>
+                          <ContactIcon id="github" />
+                          {item.title}
+                        </PreviewLink>
+                      ) : (
+                        item.title
+                      )}
+                      {item.event && <span className="rs-event">Built @ {item.event}</span>}
+                      {item.demo === "ascii" && (
+                        <button type="button" className="rs-try" onClick={openAsciiMirror}>
+                          Try it live on your camera →
+                        </button>
+                      )}
+                    </>
+                  }
+                  meta={<span className="rs-date rs-tech">{item.technologies.join(" · ")}</span>}
+                >
+                  {(item.points?.length ? item.points : [item.summary]).map((point) => (
                     <p key={point}>
                       <Rich text={point} accent={item.accent} />
                     </p>
                   ))}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="rs-other-work">
-          <h2 id="rs-other-work" data-index="off">
-            <button
-              type="button"
-              className="rs-fold"
-              aria-expanded={otherOpen}
-              aria-controls="rs-other-work-list"
-              onClick={() => setOtherOpen((open) => !open)}
-            >
-              <Decrypt text="Non-Technical Experience" />
-              <svg className="rs-fold-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </h2>
-          <div id="rs-other-work-list" className="rs-fold-body" data-open={otherOpen} inert={!otherOpen}>
-            <ul className="rs-dash">
-              {c.nonTechnical.map((item) => (
-                <li key={item.id} className="rs-dated" style={tint(item.accent)}>
-                  <span>
-                    {item.role} @ <Org item={item} />
-                  </span>
-                  <span className="rs-date">{item.dates}</span>
-                </li>
+                  {item.preview && <ProjectDemo id={item.id} preview={item.preview} label={item.mediaLabel} />}
+                </Entry>
               ))}
-            </ul>
-          </div>
-        </section>
-
-        <section aria-labelledby="rs-projects">
-          <h2 id="rs-projects">
-            <Decrypt text="Projects" />
-          </h2>
-          <ol className="rs-entries">
-            {c.projects.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
-                <div className="rs-entry-head">
-                  <h3>
-                    {item.repoUrl ? (
-                      <PreviewLink className="rs-org" style={tint(item.accent)} href={item.repoUrl} preview={item.preview}>
-                        <ContactIcon id="github" />
-                        {item.title}
-                      </PreviewLink>
-                    ) : (
-                      item.title
-                    )}
-                    {item.event && <span className="rs-event">Built @ {item.event}</span>}
-                    {item.demo === "ascii" && (
-                      <button type="button" className="rs-try" onClick={openAsciiMirror}>
-                        Try it live on your camera →
-                      </button>
-                    )}
-                  </h3>
-                  <span className="rs-date rs-tech">
-                    {item.technologies.join(" · ")}
-                  </span>
-                </div>
-                {(item.points?.length ? item.points : [item.summary]).map((point) => (
-                  <p key={point}>
-                    <Rich text={point} accent={item.accent} />
-                  </p>
-                ))}
-                {item.preview && <ProjectDemo id={item.id} preview={item.preview} label={item.mediaLabel} />}
-              </li>
-            ))}
-          </ol>
+            </ol>
+          </Fold>
         </section>
 
         <section aria-labelledby="rs-education">
-          <h2 id="rs-education">
-            <Decrypt text="Education" />
-          </h2>
-          <div className="rs-entry-head">
-            <h3>
-              <Org
-                item={{
-                  organization: c.education.school,
-                  logo: c.education.logo,
-                  url: "https://uwaterloo.ca/",
-                  accent: UW_GOLD,
-                }}
-              />
-            </h3>
-            <span className="rs-date">{c.education.dates}</span>
-          </div>
-          <p>{c.education.degree}</p>
-          <p className="rs-muted">
-            Coursework: {c.education.coursework.join(", ")}
-          </p>
-        </section>
-
-        <section aria-labelledby="rs-skills">
-          <h2 id="rs-skills">
-            <Decrypt text="Skills" />
-          </h2>
-          <dl className="rs-skills">
-            {c.skills.map((group) => (
-              <div key={group.label} style={tint(SKILL_COLOURS[group.label])}>
-                <dt>{group.label}</dt>
-                <dd>
-                  {group.items.map((skill) => (
-                    <span key={skill} className="rs-skill">
-                      {skill}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Fold {...fold("rs-education")} label="Education">
+            <div className="rs-entry-head">
+              <h3>
+                <Org
+                  item={{
+                    organization: c.education.school,
+                    logo: c.education.logo,
+                    url: "https://uwaterloo.ca/",
+                    accent: UW_GOLD,
+                  }}
+                />
+              </h3>
+              <span className="rs-date">{c.education.dates}</span>
+            </div>
+            <p>{c.education.degree}</p>
+            <p className="rs-muted">
+              Coursework: {c.education.coursework.join(", ")}
+            </p>
+          </Fold>
         </section>
 
         <section aria-labelledby="rs-contact">
-          <h2 id="rs-contact">
-            <Decrypt text="Contact" />
-          </h2>
-          <p className="rs-links">
-            {contacts.map((item) => (
-              <a
-                key={item.id}
-                style={tint(CONTACT_COLOURS[item.id])}
-                href={item.href}
-                {...(item.id === "email" ? {} : { target: "_blank", rel: "noreferrer" })}
-              >
-                <ContactIcon id={item.id} />
-                {item.label}
-              </a>
-            ))}
-          </p>
+          <Fold {...fold("rs-contact")} label="Contact">
+            <p className="rs-links">
+              {contacts.map((item) => (
+                <a
+                  key={item.id}
+                  style={tint(CONTACT_COLOURS[item.id])}
+                  href={item.href}
+                  {...(item.id === "email" ? {} : { target: "_blank", rel: "noreferrer" })}
+                >
+                  <ContactIcon id={item.id} />
+                  {item.label}
+                </a>
+              ))}
+            </p>
+          </Fold>
         </section>
       </main>
 
