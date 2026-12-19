@@ -249,13 +249,13 @@ function FilmEntry() {
   const stop = () => video.current?.pause?.()
   return (
     <li className="rs-index-film" onPointerEnter={play} onPointerLeave={stop} onFocus={play} onBlur={stop}>
-      <a href="/film" aria-label="Something Cool: watch the film version">
+      <a href="/film" aria-label="Make it cool: watch the film version">
         <span className="rs-index-play" aria-hidden="true">
           <svg width="7" height="9" viewBox="0 0 7 9">
             <path d="M0 0 7 4.5 0 9Z" fill="currentColor" />
           </svg>
         </span>
-        <span className="rs-index-label">Something Cool</span>
+        <span className="rs-index-label">Make it cool</span>
       </a>
       <span className="rs-index-peek" aria-hidden="true">
         <video ref={video} src="/film/film-peek.mp4" poster="/film/film-peek.webp" muted loop playsInline preload="none" />
