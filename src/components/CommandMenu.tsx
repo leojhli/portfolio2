@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { getContent } from "../content/data"
 import { COMMAND_MENU_EVENT, commandShortcut, openAsciiMirror } from "../state/commands"
+import { smoothScrollTo } from "../effects/smoothScroll"
 import "../commands.css"
 
 type Mode = "film" | "quick" | "lost"
@@ -20,8 +21,10 @@ const c = getContent()
 const filled = (value?: string) => !!value?.trim() && !value.trim().startsWith("[")
 const external = (url: string) => () => void window.open(url, "_blank", "noopener,noreferrer")
 const press = (selector: string) => () => (document.querySelector(selector) as HTMLElement | null)?.click()
-const scrollTo = (id: string) => () =>
-  document.getElementById(id)?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })
+const scrollTo = (id: string) => () => {
+  const section = document.getElementById(id)?.closest("section")
+  if (section) smoothScrollTo(section)
+}
 
 /** Characters of the query found in order; earlier and tighter matches score higher. */
 const score = (query: string, text: string) => {

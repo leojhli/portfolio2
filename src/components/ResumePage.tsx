@@ -18,6 +18,7 @@ import ProjectDemo from "./ProjectDemo"
 import ClickSounds from "./ClickSounds"
 import VisitorCount from "./VisitorCount"
 import Cursor from "./Cursor"
+import { startSmoothScroll } from "../effects/smoothScroll"
 import "../resume.css"
 import "../cursor.css"
 
@@ -61,6 +62,7 @@ export default function ResumePage() {
   useEffect(() => {
     document.title = `${c.profile.displayName} — ${c.profile.chineseName}`
   }, [])
+  useEffect(() => startSmoothScroll(), [])
   // The top edge only blurs once there is text scrolling under it.
   const [scrolled, setScrolled] = useState(false)
   // Non-technical experience starts folded away; its heading opens it.

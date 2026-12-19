@@ -22,14 +22,112 @@
     <meta name="twitter:title" content="Leo Li — 李嘉和" />
     <meta name="twitter:description" content="Computer Engineering at the University of Waterloo. Research, software and projects, with a short film to watch." />
     <meta name="twitter:image" content="https://www.leoli.dev/og-film.jpg" />
+    <script>
+      // Before first paint: Quickview's saved theme, and the opening loader's state.
+      try { var t = localStorage.getItem("pf.theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-rs-theme", t) } catch (e) {}
+      document.documentElement.setAttribute("data-intro", "on")
+      if (/^\/film\/?$/.test(location.pathname)) document.documentElement.setAttribute("data-intro-film", "")
+    </script>
+    <style>
+      /* The opening loader: 李 writes itself stroke by stroke while a counter
+         follows real loading, then the mark flies into the header and the page
+         arrives. Driven by the script after #intro. */
+      @font-face { font-family: "Intro Mono"; src: url("/fonts/geist-mono-ascii.woff2") format("woff2"); font-weight: 400 600; font-display: swap; }
+      #intro { --ib: #fbfbf9; --if: #141414; --im: #8a8a86; --il: #e4e4e0; position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; color: var(--if); pointer-events: auto; }
+      @media (prefers-color-scheme: dark) { :root:not([data-rs-theme="light"]) #intro { --ib: #0b0b0b; --if: #f0f0ec; --im: #8d8d89; --il: #262626; } }
+      :root[data-rs-theme="dark"] #intro { --ib: #0b0b0b; --if: #f0f0ec; --im: #8d8d89; --il: #262626; }
+      :root[data-intro-film] #intro { --ib: #000; --if: #f5f5f2; --im: #8d8d89; --il: #2c2c2c; }
+      #intro::before { content: ""; position: absolute; inset: 0; background: var(--ib); transition: opacity .75s cubic-bezier(.4, 0, .2, 1) .18s; }
+      .intro-stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 34px; }
+      .intro-mark { display: block; width: 64px; height: 105px; overflow: visible; transform-origin: 50% 50%; transition: transform .95s cubic-bezier(.7, 0, .16, 1), opacity .5s ease; will-change: transform; }
+      .intro-wipe { transform: translateX(var(--from)); animation: intro-stroke .26s cubic-bezier(.55, .05, .35, 1) calc(.04s + var(--i) * .07s) forwards; }
+      @keyframes intro-stroke { to { transform: translateX(0); } }
+      .intro-meta { width: 176px; font: 400 10.5px/1 "Intro Mono", ui-monospace, monospace; letter-spacing: .2em; text-transform: uppercase; color: var(--im); transition: opacity .4s ease, transform .6s cubic-bezier(.16, 1, .3, 1), filter .4s ease; animation: intro-rise .8s cubic-bezier(.16, 1, .3, 1) .15s both; }
+      .intro-row { display: flex; justify-content: space-between; }
+      .intro-count { color: var(--if); font-variant-numeric: tabular-nums; }
+      .intro-bar { position: relative; height: 1px; margin-top: 12px; background: var(--il); overflow: hidden; }
+      .intro-bar i { position: absolute; inset: 0; background: var(--if); transform: scaleX(0); transform-origin: left; }
+      @keyframes intro-rise { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+      :root[data-intro="leaving"] #intro { pointer-events: none; }
+      :root[data-intro="leaving"] #intro::before { opacity: 0; }
+      :root[data-intro="leaving"] .intro-meta { opacity: 0; transform: translateY(-10px); filter: blur(4px); }
+      :root[data-intro="leaving"] .intro-mark:not([data-fly]) { opacity: 0; transform: scale(.86); }
+      /* The header's own mark waits for the flying one to land on it. */
+      :root[data-intro] :is(.rs-brand, .cine-brand) > .surname-mark { opacity: 0; }
+      @media (prefers-reduced-motion: reduce) {
+        .intro-wipe { animation: none; transform: none; }
+        .intro-meta { animation: none; }
+        .intro-mark { transition: opacity .4s ease; }
+        :root[data-intro="leaving"] .intro-mark { opacity: 0; transform: none !important; }
+      }
+    </style>
     <meta name="theme-color" content="#000000" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=li-mono" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="intro" aria-hidden="true">
+      <div class="intro-stage">
+        <svg class="intro-mark" viewBox="55 7 704 1158" fill="currentColor" focusable="false"><defs><mask id="intro-upper-left" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(-20 285.5 442.5)"><rect class="intro-wipe" style="--from:-434px;--i:0" x="68.5" y="225.5" width="434" height="434" fill="#fff"/></g></mask><mask id="intro-upper-right" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(70 561.5 205.5)"><rect class="intro-wipe" style="--from:-494px;--i:1" x="314.5" y="-41.5" width="494" height="494" fill="#fff"/></g></mask><mask id="intro-dot" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(110 257.5 462)"><rect class="intro-wipe" style="--from:-124px;--i:2" x="195.5" y="400" width="124" height="124" fill="#fff"/></g></mask><mask id="intro-left-leg" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(144 164.5 573.5)"><rect class="intro-wipe" style="--from:-274px;--i:3" x="27.5" y="436.5" width="274" height="274" fill="#fff"/></g></mask><mask id="intro-right-leg" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(36 585 514)"><rect class="intro-wipe" style="--from:-418px;--i:4" x="376" y="305" width="418" height="418" fill="#fff"/></g></mask><mask id="intro-lower-hook" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(80 337 850.5)"><rect class="intro-wipe" style="--from:-754px;--i:5" x="-40" y="473.5" width="754" height="754" fill="#fff"/></g></mask><mask id="intro-counter" maskUnits="userSpaceOnUse" x="-400" y="-400" width="1800" height="2000"><g transform="rotate(-14 529 787)"><rect class="intro-wipe" style="--from:-322px;--i:6" x="368" y="626" width="322" height="322" fill="#fff"/></g></mask></defs><path fill-rule="evenodd" mask="url(#intro-upper-left)" d="M183 351 L395 283 L395 568 L314 602 L314 394 L176 429 Z"/><path fill-rule="evenodd" mask="url(#intro-upper-right)" d="M423 55 L490 31 L490 294 L700 227 L697 287 L423 380 Z"/><path fill-rule="evenodd" mask="url(#intro-dot)" d="M252 443 L290 443 L265 481 L225 474 Z"/><path fill-rule="evenodd" mask="url(#intro-left-leg)" d="M208 500 L250 507 L157 647 L79 631 Z"/><path fill-rule="evenodd" mask="url(#intro-right-leg)" d="M435 406 L521 406 L735 622 L626 620 Z"/><path fill-rule="evenodd" mask="url(#intro-lower-hook)" d="M224 675 L531 560 L538 643 L378 847 L360 1141 L237 1062 L266 1015 L300 1040 L314 866 L140 928 L136 845 L321 791 L407 677 L224 743 Z"/><path fill-rule="evenodd" mask="url(#intro-counter)" d="M466 770 L651 724 L596 806 L407 850 Z M489 790 L574 766 L556 798 L472 815 Z"/></svg>
+        <div class="intro-meta">
+          <div class="intro-row"><span>Leo Li</span><span class="intro-count">000</span></div>
+          <div class="intro-bar"><i></i></div>
+        </div>
+      </div>
+    </div>
     <script>
-      try { var t = localStorage.getItem("pf.theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-rs-theme", t) } catch (e) {}
+      // Runs the loader: the counter follows real loading (the page's code and
+      // fonts), taking at least long enough for 李 to finish writing. Then the mark flies to
+      // the header's and everything subscribed through __intro.onLeave starts.
+      ;(function () {
+        var MIN = 700, MAX = 9000
+        var html = document.documentElement, el = document.getElementById("intro")
+        var count = el.querySelector(".intro-count"), bar = el.querySelector(".intro-bar i"), mark = el.querySelector(".intro-mark")
+        var t0 = performance.now(), last = t0, app = false, fonts = !document.fonts, shown = 0, waiting = []
+        var api = (window.__intro = {
+          leaving: false,
+          ready: function () { app = true },
+          onLeave: function (callback) { api.leaving ? callback() : waiting.push(callback) },
+        })
+        if (document.fonts) document.fonts.ready.then(function () { fonts = true }, function () { fonts = true })
+        var ease = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+        var leave = function () {
+          api.leaving = true
+          html.setAttribute("data-intro", "leaving")
+          var film = html.hasAttribute("data-intro-film")
+          var target = document.querySelector(film ? ".cine-brand > .surname-mark" : ".rs-brand > .surname-mark")
+          var still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches
+          if (target && !still) {
+            var a = mark.getBoundingClientRect(), b = target.getBoundingClientRect()
+            if (b.width > 0 && b.bottom > 0 && b.top < innerHeight) {
+              var dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2)
+              mark.setAttribute("data-fly", "")
+              mark.style.transform = "translate(" + dx + "px," + dy + "px) scale(" + b.width / a.width + ")"
+            }
+          }
+          waiting.splice(0).forEach(function (callback) { try { callback() } catch (e) { setTimeout(function () { throw e }) } })
+          setTimeout(function () {
+            html.removeAttribute("data-intro")
+            html.removeAttribute("data-intro-film")
+            el.remove()
+          }, still ? 450 : 1300)
+        }
+        var frame = function () {
+          var now = performance.now()
+          var t = now - t0
+          var goal = ease(Math.min(1, t / MIN))
+          if (!((app && fonts) || t > MAX)) goal = Math.min(goal, .94)
+          shown += (goal - shown) * (1 - Math.exp(-(now - last) / 90))
+          last = now
+          if (goal === 1 && shown > .996) shown = 1
+          count.textContent = ("00" + Math.round(shown * 100)).slice(-3)
+          bar.style.transform = "scaleX(" + shown + ")"
+          if (shown === 1) setTimeout(leave, 160)
+          else requestAnimationFrame(frame)
+        }
+        requestAnimationFrame(frame)
+      })()
     </script>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

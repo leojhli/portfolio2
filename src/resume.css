@@ -247,10 +247,10 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 
 /* Non-technical experience: folded away until its heading is pressed. */
 .rs-fold { display: inline-flex; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; cursor: pointer; }
-.rs-fold-chevron { color: var(--rs-muted); transition: transform .25s ease, color .15s ease; }
+.rs-fold-chevron { color: var(--rs-muted); transition: transform .45s cubic-bezier(.16, 1, .3, 1), color .15s ease; }
 .rs-fold:hover .rs-fold-chevron { color: var(--rs-fg); }
 .rs-fold[aria-expanded="true"] .rs-fold-chevron { transform: rotate(180deg); }
-.rs-fold-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .25s ease; }
+.rs-fold-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s cubic-bezier(.16, 1, .3, 1), opacity .4s ease; }
 .rs-fold-body > * { min-height: 0; overflow: hidden; }
 .rs-fold-body[data-open="true"] { grid-template-rows: 1fr; opacity: 1; }
 #rs-other-work-list .rs-org { margin: 2px 0; }
@@ -282,7 +282,7 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 
 /* Contact links with their logos, in the accent. */
 .rs-links { gap: 10px 12px; }
-.rs-links a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; text-decoration: none; border: 1px solid var(--rs-line); background: transparent; transition: background .15s ease, border-color .15s ease; }
+.rs-links a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; text-decoration: none; border: 1px solid var(--rs-line); background: transparent; transition: background .15s ease, border-color .15s ease, transform .3s cubic-bezier(.2, .9, .1, 1.3); }
 .rs-links a:hover { background: var(--rs-chip); border-color: var(--accent); }
 .rs-links .contact-icon { color: var(--accent); --icon-cut: var(--rs-bg); }
 
@@ -317,7 +317,7 @@ a.rs-hl-link:hover { color: var(--accent); }
   .rs-top nav { gap: 10px; }
   .rs-top nav:has(.rs-visits) .cmdk-hint { display: none; }
 }
-.rs-try, .rs-demo-toggle { margin: 10px 0 0 18px; padding: 5px 11px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font: 11px/1.4 var(--font-label); letter-spacing: .04em; cursor: pointer; transition: background .2s ease, color .2s ease; }
+.rs-try, .rs-demo-toggle { margin: 10px 0 0 18px; padding: 5px 11px; border: 1px solid var(--accent); border-radius: 999px; background: transparent; color: var(--accent); font: 11px/1.4 var(--font-label); letter-spacing: .04em; cursor: pointer; transition: background .2s ease, color .2s ease, transform .3s cubic-bezier(.2, .9, .1, 1.3); }
 .rs-try:hover, .rs-try:focus-visible, .rs-demo-toggle:hover, .rs-demo-toggle:focus-visible { background: var(--accent); color: var(--rs-bg); }
 
 /* Text effects (see TextFx.tsx). */
@@ -506,7 +506,7 @@ a.rs-hl-link:hover { color: var(--accent); }
 .rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) { display: inline-block; }
 .rs-entries > li > .rs-try + .rs-demo .rs-demo-toggle { margin-left: 8px; }
 .rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) .rs-demo-body { display: none; }
-.rs-demo-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .3s ease, opacity .25s ease; }
+.rs-demo-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s cubic-bezier(.16, 1, .3, 1), opacity .4s ease; }
 .rs-demo-body > * { min-height: 0; overflow: hidden; }
 .rs-demo[data-open="true"] .rs-demo-body { grid-template-rows: 1fr; opacity: 1; }
 .rs-demo-body > div { padding: 10px 0 0 18px; }
@@ -530,3 +530,7 @@ a.rs-hl-link:hover { color: var(--accent); }
   .rs-entries .rs-entry-head h3:has(.rs-event) { flex: none; }
   .rs-entries .rs-entry-head .rs-tech { flex: 0 1 auto; min-width: 0; text-align: right; }
 }
+
+/* Buttons and link pills give a little under the press and spring back. */
+.rs-page :is(.rs-links a, .rs-try, .rs-demo-toggle):active { transform: scale(.96); }
+@media (prefers-reduced-motion: reduce) { .rs-page :is(.rs-links a, .rs-try, .rs-demo-toggle):active { transform: none; } }
