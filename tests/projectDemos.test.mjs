@@ -10,16 +10,19 @@ before(async () => {
 })
 after(async () => server?.close())
 
-test("every project has a light and a dark loop with posters, and they stay small", () => {
+test("every project has a hover clip that exists and stays light enough to loop", () => {
   for (const item of content.getContent().projects) {
-    const clip = item.demoClip
-    assert.ok(clip, `${item.id} has no demo clip`)
-    assert.ok(clip.label, `${item.id} needs a label for screen readers`)
-    for (const theme of ["light", "dark"]) {
-      const video = statSync(`public${clip.base}-${theme}.mp4`)
-      const poster = statSync(`public${clip.base}-${theme}.webp`)
-      assert.ok(video.size < 250_000, `${clip.base}-${theme}.mp4 is ${video.size} bytes`)
-      assert.ok(poster.size < 40_000, `${clip.base}-${theme}.webp is ${poster.size} bytes`)
-    }
+    const preview = item.preview
+    assert.ok(preview, `${item.id} has no preview`)
+    assert.ok(["video", "demo", "ascii"].includes(preview.kind), `${item.id} preview is ${preview.kind}`)
+    const video = statSync(`public${preview.src}`)
+    assert.ok(video.size < 4_000_000, `${preview.src} is ${video.size} bytes`)
+    if (preview.poster) assert.ok(statSync(`public${preview.poster}`).size < 150_000, `${preview.poster} is too big`)
+  }
+})
+
+test("the film plays the same clip as the Quickview hover", () => {
+  for (const item of content.getContent().projects) {
+    assert.equal(item.video, item.preview.src, `${item.id} film clip differs from its hover clip`)
   }
 })

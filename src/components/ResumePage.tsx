@@ -1,6 +1,5 @@
 import { Decrypt } from "./TextFx"
 import { openAsciiMirror } from "../state/commands"
-import DemoVideo from "./DemoVideo"
 import { useEffect, useState, type CSSProperties } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
@@ -212,6 +211,11 @@ export default function ResumePage() {
                       item.title
                     )}
                     {item.event && <span className="rs-event">Built @ {item.event}</span>}
+                    {item.demo === "ascii" && (
+                      <button type="button" className="rs-try" onClick={openAsciiMirror}>
+                        Try it live on your camera →
+                      </button>
+                    )}
                   </h3>
                   <span className="rs-date rs-tech">
                     {item.technologies.join(" · ")}
@@ -222,13 +226,7 @@ export default function ResumePage() {
                     <Rich text={point} accent={item.accent} />
                   </p>
                 ))}
-                {item.demo === "ascii" && (
-                  <button type="button" className="rs-try" onClick={openAsciiMirror}>
-                    Try it live on your camera →
-                  </button>
-                )}
-                {item.demoVideo && <DemoVideo className="rs-try" video={item.demoVideo} title={item.title} />}
-                {item.demoClip && <ProjectDemo id={item.id} clip={item.demoClip} />}
+                {item.preview && <ProjectDemo id={item.id} preview={item.preview} label={item.mediaLabel} />}
               </li>
             ))}
           </ol>
