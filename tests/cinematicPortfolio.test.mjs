@@ -154,7 +154,7 @@ test("late scene readiness preserves direct chapter navigation and keeps portfol
     assert.equal(f.w.location.hash, "#projects")
     assert.equal(f.w.document.activeElement.id, "cine-projects-heading")
     const clip = f.w.document.querySelector("#projects video.cine-project-video")
-    assert.equal(clip.getAttribute("src"), "/projects/themed/betago-dark.mp4")
+    assert.equal(clip.getAttribute("src"), "/projects/betago.mp4")
     assert.ok(clip.muted && clip.loop)
     assert.ok(f.w.document.querySelector("#projects .cine-ascii canvas"))
     assert.match(
@@ -481,7 +481,7 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     await hover(program, "mouseout")
     const betago = [...page.querySelectorAll(".rs-entry-head h3 a")].find((a) => a.textContent.includes("BetaGo"))
     await hover(betago, "mouseover")
-    assert.equal(page.querySelector('.pv-card[data-kind="video"] video').getAttribute("src"), "/projects/themed/betago-light.mp4")
+    assert.equal(page.querySelector('.pv-card[data-kind="video"] video').getAttribute("src"), "/projects/betago.mp4")
     await hover(betago, "mouseout")
     assert.ok(page.querySelector('a[href="/Leo_Li_Resume.pdf?v=2026-12-06"]'))
     // Ctrl+K opens the command menu; Escape closes it.

@@ -508,7 +508,7 @@ a.rs-hl-link:hover { color: var(--accent); }
 .rs-demo[data-open="true"] .rs-demo-body { grid-template-rows: 1fr; opacity: 1; }
 .rs-demo-body > div { padding: 10px 0 0 18px; }
 .rs-demo video { display: block; width: auto; max-width: min(100%, 420px); height: auto; max-height: 300px; border-radius: 8px; border: 1px solid var(--rs-line); background: var(--rs-bg); }
-.rs-demo .cine-ascii { position: relative; max-width: 420px; margin: 0; overflow: hidden; border-radius: 8px; border: 1px solid var(--rs-line); background: var(--rs-bg); }
+.rs-demo .cine-ascii { position: relative; max-width: 420px; margin: 0; overflow: hidden; border-radius: 8px; border: 1px solid var(--rs-line); background: #000; }
 .rs-demo .cine-ascii video { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .rs-demo .cine-ascii canvas { display: block; width: 100%; height: auto; }
 .rs-demo .cine-ascii figcaption { display: none; }

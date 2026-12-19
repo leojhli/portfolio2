@@ -12,8 +12,8 @@ export type Contact = {
 export type Preview =
   | { kind: "image"; src: string; caption?: string }
   | { kind: "logo"; src: string; caption?: string }
-  | { kind: "video"; src: string; poster?: string; darkSrc?: string; darkPoster?: string; caption?: string }
-  | { kind: "demo"; src: string; poster?: string; darkSrc?: string; darkPoster?: string; caption?: string }
+  | { kind: "video"; src: string; poster?: string; caption?: string }
+  | { kind: "demo"; src: string; poster?: string; caption?: string }
   | { kind: "ascii"; src: string; caption?: string }
 export type Experience = {
   id: string
@@ -205,7 +205,7 @@ const content = {
       landmark: "lighthouse",
       title: "BetaGo",
       accent: "#45ac7b",
-      preview: { kind: "video", src: "/projects/themed/betago-light.mp4", poster: "/projects/themed/betago-light.webp", darkSrc: "/projects/themed/betago-dark.mp4", darkPoster: "/projects/themed/betago-dark.webp", caption: "BetaGo playing itself" },
+      preview: { kind: "video", src: "/projects/betago.mp4", poster: "/projects/betago.jpg", caption: "BetaGo playing itself" },
       summary:
         "A 9×9 Go engine with capture, suicide, ko, and area scoring rules, an interactive board, and seeded Monte Carlo tree search. A CPU policy/value network guides the neural search and trains through a resumable self-play pipeline. Optimizing liberty checks and board copying made search 2.7× faster (312 ms to 115 ms).",
       technologies: ["C++20", "MCTS", "CNN", "KataGo", "Tk"],
@@ -215,8 +215,8 @@ const content = {
         "Profiled search with a custom profiler and rewrote liberty checks and board copying, cutting five 64-simulation searches from 312 ms to 115 ms (2.70×) and self-play by 1.94×, with identical moves verified by 151 tests.",
       ],
       repoUrl: "https://github.com/leojhli/BetaGo",
-      video: "/projects/themed/betago-dark.mp4",
-      poster: "/projects/themed/betago-dark.webp",
+      video: "/projects/betago.mp4",
+      poster: "/projects/betago.jpg",
       mediaLabel:
         "Timelapse of the BetaGo board window: Monte Carlo tree search as Black plays a full 9×9 game against a random player.",
     },
@@ -240,9 +240,9 @@ const content = {
     },
     {
       id: "did-you-even-listen",
-      preview: { kind: "demo", src: "/projects/themed/did-you-even-listen-light.mp4", poster: "/projects/themed/did-you-even-listen-light.webp", darkSrc: "/projects/themed/did-you-even-listen-dark.mp4", darkPoster: "/projects/themed/did-you-even-listen-dark.webp", caption: "Did You Even Listen in Obsidian" },
-      video: "/projects/themed/did-you-even-listen-dark.mp4",
-      poster: "/projects/themed/did-you-even-listen-dark.webp",
+      preview: { kind: "demo", src: "/projects/product/did-you-even-listen.mp4", poster: "/projects/product/did-you-even-listen.webp", caption: "Did You Even Listen in Obsidian" },
+      video: "/projects/product/did-you-even-listen.mp4",
+      poster: "/projects/product/did-you-even-listen.webp",
       mediaLabel: "Did You Even Listen running in Obsidian.",
       landmark: "rocket",
       title: "Did You Even Listen",
@@ -280,9 +280,9 @@ const content = {
     },
     {
       id: "roboflow-frame-timing",
-      preview: { kind: "demo", src: "/projects/themed/roboflow-frame-timing-light.mp4", poster: "/projects/themed/roboflow-frame-timing-light.webp", darkSrc: "/projects/themed/roboflow-frame-timing-dark.mp4", darkPoster: "/projects/themed/roboflow-frame-timing-dark.webp", caption: "auto + WAIT on a bursty camera" },
-      video: "/projects/themed/roboflow-frame-timing-dark.mp4",
-      poster: "/projects/themed/roboflow-frame-timing-dark.webp",
+      preview: { kind: "demo", src: "/projects/product/roboflow-frame-timing.mp4", poster: "/projects/product/roboflow-frame-timing.webp", caption: "auto + WAIT on a bursty camera" },
+      video: "/projects/product/roboflow-frame-timing.mp4",
+      poster: "/projects/product/roboflow-frame-timing.webp",
       mediaLabel: "The benchmark comparing auto mode with WAIT buffer filling on a bursty camera.",
       landmark: "antenna",
       title: "Uneven Cameras vs. Roboflow Inference",

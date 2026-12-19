@@ -1,7 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import type { Preview } from "../content/data"
-import { useQuickDark } from "../state/quickTheme"
-import { clipFor } from "./PreviewLink"
 
 const AsciiPreview = lazy(() => import("./AsciiPreview"))
 
@@ -16,13 +14,12 @@ const reducedMotion = () => !!window.matchMedia?.("(prefers-reduced-motion: redu
 export default function ProjectDemo({ id, preview, label }: { id: string; preview: Preview; label?: string }) {
   const [open, setOpen] = useState(false)
   const [near, setNear] = useState(false)
-  const dark = useQuickDark()
   const figure = useRef<HTMLElement>(null)
   const frame = useRef<HTMLDivElement>(null)
   const video = useRef<HTMLVideoElement>(null)
   const inView = useRef(false)
   const body = `rs-demo-${id}`
-  const clip = preview.kind === "video" || preview.kind === "demo" ? clipFor(preview, dark) : null
+  const clip = preview.kind === "video" || preview.kind === "demo" ? preview : null
 
   // In the right margin the clip spans exactly the entry's bullet points: it
   // starts level with the first bullet and is no taller than the list.
@@ -87,12 +84,12 @@ export default function ProjectDemo({ id, preview, label }: { id: string; previe
               loop
               playsInline
               preload="none"
-              aria-label={label ?? preview.caption}
+              aria-label={label ?? clip.caption}
             />
           ) : (
             near && (
               <Suspense fallback={null}>
-                <AsciiPreview src={preview.src} light={!dark} />
+                <AsciiPreview src={preview.src} />
               </Suspense>
             )
           )}

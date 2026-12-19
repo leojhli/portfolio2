@@ -7,7 +7,7 @@ const HEIGHT = 540
 
 /** The source video with a divider sweeping across it: footage on the left,
  * the same frame as ASCII on the right. Hovering moves the divider by hand. */
-export default function AsciiPreview({ src, light = false }: { src: string; light?: boolean }) {
+export default function AsciiPreview({ src }: { src: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const video = useRef<HTMLVideoElement>(null)
 
@@ -30,8 +30,6 @@ export default function AsciiPreview({ src, light = false }: { src: string; ligh
     half.height = rows * 3
     const averager = half.getContext("2d")
     if (!sampler || !averager) return
-    const paper = light ? "#fbfbf9" : "#000"
-    const glyphInk = light ? "#1a1a18" : "#f5f5f2"
     sampler.imageSmoothingQuality = averager.imageSmoothingQuality = "high"
     void source.play?.()?.catch?.(() => {})
     let frame = 0,
@@ -44,16 +42,13 @@ export default function AsciiPreview({ src, light = false }: { src: string; ligh
       last = now
       if (!held) split = .5 + .4 * Math.sin(now / 2400)
       const edge = Math.round(split * WIDTH)
-      ink.fillStyle = paper
+      ink.fillStyle = "#000"
       ink.fillRect(0, 0, WIDTH, HEIGHT)
-      // On a light page the pale-on-black footage is drawn inverted, as dark ink on paper.
-      if (light) ink.filter = "invert(1) brightness(.98)"
       ink.drawImage(
         source,
         0, 0, source.videoWidth * split, source.videoHeight,
         0, 0, edge, HEIGHT,
       )
-      ink.filter = "none"
       averager.drawImage(source, 0, 0, half.width, half.height)
       sampler.drawImage(half, 0, 0, COLUMNS, rows)
       const pixels = sampler.getImageData(0, 0, COLUMNS, rows).data
@@ -61,21 +56,21 @@ export default function AsciiPreview({ src, light = false }: { src: string; ligh
       ink.beginPath()
       ink.rect(edge, 0, WIDTH - edge, HEIGHT)
       ink.clip()
-      ink.fillStyle = glyphInk
+      ink.fillStyle = "#f5f5f2"
       ink.font = `${line * .92}px "Geist Mono", ui-monospace, monospace`
       ink.textBaseline = "top"
       for (let row = 0; row < rows; row++)
         for (let column = Math.floor(edge / cell); column < COLUMNS; column++) {
           const i = (row * COLUMNS + column) * 4
-          const lum =
+          const light =
             (pixels[i] * .299 + pixels[i + 1] * .587 + pixels[i + 2] * .114) / 255
           // The film is thin pale lines on black, so lift the faint cells.
           const glyph =
-            RAMP[Math.min(RAMP.length - 1, Math.floor(lum ** .55 * 2.1 * RAMP.length))]
+            RAMP[Math.min(RAMP.length - 1, Math.floor(light ** .55 * 2.1 * RAMP.length))]
           if (glyph !== " ") ink.fillText(glyph, column * cell, row * line)
         }
       ink.restore()
-      ink.fillStyle = light ? "#111" : "#fff"
+      ink.fillStyle = "#fff"
       ink.fillRect(edge - 1, 0, 2, HEIGHT)
       ink.beginPath()
       ink.arc(edge, HEIGHT / 2, 9, 0, Math.PI * 2)
@@ -103,7 +98,7 @@ export default function AsciiPreview({ src, light = false }: { src: string; ligh
       surface.removeEventListener("pointercancel", release)
       source.pause?.()
     }
-  }, [src, light])
+  }, [src])
 
   return (
     <figure className="cine-ascii">
