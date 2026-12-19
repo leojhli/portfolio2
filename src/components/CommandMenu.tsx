@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { getContent } from "../content/data"
 import { COMMAND_MENU_EVENT, commandShortcut, openAsciiMirror } from "../state/commands"
 import { smoothScrollTo } from "../effects/smoothScroll"
+import { openSection } from "../state/sections"
 import "../commands.css"
 
 type Mode = "film" | "quick" | "lost"
@@ -22,6 +23,7 @@ const filled = (value?: string) => !!value?.trim() && !value.trim().startsWith("
 const external = (url: string) => () => void window.open(url, "_blank", "noopener,noreferrer")
 const press = (selector: string) => () => (document.querySelector(selector) as HTMLElement | null)?.click()
 const scrollTo = (id: string) => () => {
+  openSection(id)
   const section = document.getElementById(id)?.closest("section")
   if (section) smoothScrollTo(section)
 }
@@ -87,7 +89,6 @@ export default function CommandMenu({
                 ["rs-experience", "Experience"],
                 ["rs-projects", "Projects"],
                 ["rs-education", "Education"],
-                ["rs-skills", "Skills"],
                 ["rs-contact", "Contact"],
               ] as const
             ).map(([id, label]): Command => ({ id, group: "Go to", label, hint: "Section", run: scrollTo(id) })),

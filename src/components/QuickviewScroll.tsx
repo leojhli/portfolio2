@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react"
 import { afterIntro } from "../state/intro"
 import { smoothScrollTo } from "../effects/smoothScroll"
+import { openSection } from "../state/sections"
 
 // What arrives as the reader scrolls, and how. "soft" also comes out of a
 // blur; "pop" grows in. Lists reveal one item after another.
@@ -8,16 +9,14 @@ const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   [".rs-main h1", "soft"],
   [".rs-lead", "soft"],
   [".rs-main section > h2", "soft"],
-  // Not the folded non-technical list: its items sit clipped to nothing until
-  // opened, so the observer can miss them and they would stay invisible.
-  [".rs-main section > .rs-dash > li"],
+  // Content sits inside each section's fold. Whatever is still waiting when
+  // a fold opens is shown by ResumePage, since clipped items can't intersect.
+  [".rs-fold-inner > .rs-dash > li"],
   [".rs-entries > li"],
   [".rs-entries > li > p"],
   [".rs-entries > li > .rs-try"],
-  [".rs-main section > .rs-entry-head"],
-  [".rs-main section > p:not(.rs-links)"],
-  [".rs-skills > div"],
-  [".rs-skill", "pop"],
+  [".rs-fold-inner > .rs-entry-head"],
+  [".rs-fold-inner > p:not(.rs-links)"],
   [".rs-links > a", "pop"],
 ]
 
@@ -220,6 +219,7 @@ export default function QuickviewScroll() {
                     event.preventDefault()
                     chosen.current = i
                     setActive(i)
+                    openSection(section.id)
                     const target = document.getElementById(section.id)?.closest("section")
                     if (target) smoothScrollTo(target)
                   }}

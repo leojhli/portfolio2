@@ -1,7 +1,7 @@
 import { Decrypt } from "./TextFx"
 import { openAsciiMirror } from "../state/commands"
 import DemoVideo from "./DemoVideo"
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { getContent, type Experience } from "../content/data"
 import Logo from "./Logo"
 import NameScramble from "./NameScramble"
@@ -18,6 +18,7 @@ import ClickSounds from "./ClickSounds"
 import VisitorCount from "./VisitorCount"
 import Cursor from "./Cursor"
 import { startSmoothScroll } from "../effects/smoothScroll"
+import { OPEN_SECTION } from "../state/sections"
 import "../resume.css"
 import "../cursor.css"
 
@@ -28,7 +29,6 @@ const contacts = c.contacts.filter((item) => item.href && item.id !== "resume")
 
 const UW_GOLD = "#bc8c30"
 const tint = (accent?: string) => (accent ? ({ "--accent": accent } as CSSProperties) : undefined)
-const SKILL_COLOURS: Record<string, string> = { Languages: "#4e9cda", Frameworks: "#9b85d7", Platforms: "#45ac7b" }
 // Each link gets a colour from the page palette.
 const CONTACT_COLOURS: Record<string, string> = {
   email: "#bc8c30",
@@ -56,6 +56,61 @@ function Org({ item }: { item: Pick<Experience, "organization" | "logo" | "url" 
   )
 }
 
+/**
+ * A section heading that folds its content away. The heading is a button;
+ * the body eases shut (instantly with reduced motion) and is inert while
+ * closed. Anything nested inside, like Non-Technical inside Experience,
+ * closes with it.
+ */
+function Fold({
+  id,
+  label,
+  open,
+  onToggle,
+  sub = false,
+  children,
+}: {
+  id: string
+  label: string
+  open: boolean
+  onToggle: () => void
+  sub?: boolean
+  children: ReactNode
+}) {
+  const body = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
+  // Content that never got to scroll into view while folded would stay
+  // hidden: show it as the fold opens, one item after another.
+  useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
+    if (!open || !body.current) return
+    const waiting = body.current.querySelectorAll<HTMLElement>("[data-reveal]:not([data-shown])")
+    waiting.forEach((element, i) => {
+      element.style.setProperty("--d", `${Math.min(i, 10) * 50}ms`)
+      element.dataset.shown = ""
+    })
+  }, [open])
+  const Heading = sub ? "h3" : "h2"
+  return (
+    <>
+      <Heading id={id} className={sub ? "rs-subhead" : undefined} data-index={sub ? "off" : undefined} data-open={open}>
+        <button type="button" className="rs-fold" aria-expanded={open} aria-controls={`${id}-body`} onClick={onToggle}>
+          <Decrypt text={label} />
+          <svg className="rs-fold-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+      </Heading>
+      <div ref={body} id={`${id}-body`} className="rs-fold-body" data-open={open} inert={!open}>
+        <div className="rs-fold-inner">{children}</div>
+      </div>
+    </>
+  )
+}
+
 /** Quickview: everything on one quiet page, with no film or waiting. */
 export default function ResumePage() {
   useEffect(() => {
@@ -64,8 +119,23 @@ export default function ResumePage() {
   useEffect(() => startSmoothScroll(), [])
   // The top edge only blurs once there is text scrolling under it.
   const [scrolled, setScrolled] = useState(false)
-  // Non-technical experience starts folded away; its heading opens it.
-  const [otherOpen, setOtherOpen] = useState(false)
+  // Every section can fold away. All start open except Non-Technical, which
+  // lives inside Experience and waits for its own heading to be pressed.
+  const [folds, setFolds] = useState<Record<string, boolean>>({})
+  const isOpen = (id: string) => folds[id] ?? id !== "rs-other-work"
+  const fold = (id: string) => ({
+    id,
+    open: isOpen(id),
+    onToggle: () => setFolds((all) => ({ ...all, [id]: !(all[id] ?? id !== "rs-other-work") })),
+  })
+  useEffect(() => {
+    const open = (event: Event) => {
+      const id = (event as CustomEvent<string>).detail
+      setFolds((all) => ({ ...all, [id]: true }))
+    }
+    window.addEventListener(OPEN_SECTION, open)
+    return () => window.removeEventListener(OPEN_SECTION, open)
+  }, [])
   useEffect(() => {
     const check = () => setScrolled(window.scrollY > 24)
     check()
@@ -125,79 +195,60 @@ export default function ResumePage() {
         </p>
 
         <section aria-labelledby="rs-now">
-          <h2 id="rs-now">
-            <Decrypt text="Currently" />
-          </h2>
-          <ul className="rs-dash">
-            {current.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
-                {item.role.toLowerCase()} @ <Org item={item} />
-                <span className="rs-muted">
-                  , <Rich text={item.summary.charAt(0).toLowerCase() + item.summary.slice(1)} accent={item.accent} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="rs-experience">
-          <h2 id="rs-experience">
-            <Decrypt text="Experience" />
-          </h2>
-          <ol className="rs-entries">
-            {c.experience.map((item) => (
-              <li key={item.id} style={tint(item.accent)}>
-                <div className="rs-entry-head">
-                  <h3>
-                    {item.role} @ <Org item={item} />
-                  </h3>
-                  <span className="rs-date">{item.dates}</span>
-                </div>
-                {(item.points.length ? item.points : [item.summary])
-                  .filter(filled)
-                  .map((point) => (
-                    <p key={point}>
-                      <Rich text={point} accent={item.accent} />
-                    </p>
-                  ))}
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section aria-labelledby="rs-other-work">
-          <h2 id="rs-other-work" data-index="off">
-            <button
-              type="button"
-              className="rs-fold"
-              aria-expanded={otherOpen}
-              aria-controls="rs-other-work-list"
-              onClick={() => setOtherOpen((open) => !open)}
-            >
-              <Decrypt text="Non-Technical Experience" />
-              <svg className="rs-fold-chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
-                <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </button>
-          </h2>
-          <div id="rs-other-work-list" className="rs-fold-body" data-open={otherOpen} inert={!otherOpen}>
+          <Fold {...fold("rs-now")} label="Currently">
             <ul className="rs-dash">
-              {c.nonTechnical.map((item) => (
-                <li key={item.id} className="rs-dated" style={tint(item.accent)}>
-                  <span>
-                    {item.role} @ <Org item={item} />
+              {current.map((item) => (
+                <li key={item.id} style={tint(item.accent)}>
+                  {item.role.toLowerCase()} @ <Org item={item} />
+                  <span className="rs-muted">
+                    , <Rich text={item.summary.charAt(0).toLowerCase() + item.summary.slice(1)} accent={item.accent} />
                   </span>
-                  <span className="rs-date">{item.dates}</span>
                 </li>
               ))}
             </ul>
-          </div>
+          </Fold>
+        </section>
+
+        <section aria-labelledby="rs-experience">
+          <Fold {...fold("rs-experience")} label="Experience">
+            <ol className="rs-entries">
+              {c.experience.map((item) => (
+                <li key={item.id} style={tint(item.accent)}>
+                  <div className="rs-entry-head">
+                    <h3>
+                      {item.role} @ <Org item={item} />
+                    </h3>
+                    <span className="rs-date">{item.dates}</span>
+                  </div>
+                  {(item.points.length ? item.points : [item.summary])
+                    .filter(filled)
+                    .map((point) => (
+                      <p key={point}>
+                        <Rich text={point} accent={item.accent} />
+                      </p>
+                    ))}
+                </li>
+              ))}
+            </ol>
+            <div className="rs-sub" role="group" aria-labelledby="rs-other-work">
+              <Fold {...fold("rs-other-work")} label="Non-Technical Experience" sub>
+                <ul className="rs-dash">
+                  {c.nonTechnical.map((item) => (
+                    <li key={item.id} className="rs-dated" style={tint(item.accent)}>
+                      <span>
+                        {item.role} @ <Org item={item} />
+                      </span>
+                      <span className="rs-date">{item.dates}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Fold>
+            </div>
+          </Fold>
         </section>
 
         <section aria-labelledby="rs-projects">
-          <h2 id="rs-projects">
-            <Decrypt text="Projects" />
-          </h2>
+          <Fold {...fold("rs-projects")} label="Projects">
           <ol className="rs-entries">
             {c.projects.map((item) => (
               <li key={item.id} style={tint(item.accent)}>
@@ -232,12 +283,11 @@ export default function ResumePage() {
               </li>
             ))}
           </ol>
+          </Fold>
         </section>
 
         <section aria-labelledby="rs-education">
-          <h2 id="rs-education">
-            <Decrypt text="Education" />
-          </h2>
+          <Fold {...fold("rs-education")} label="Education">
           <div className="rs-entry-head">
             <h3>
               <Org
@@ -255,32 +305,11 @@ export default function ResumePage() {
           <p className="rs-muted">
             Coursework: {c.education.coursework.join(", ")}
           </p>
-        </section>
-
-        <section aria-labelledby="rs-skills">
-          <h2 id="rs-skills">
-            <Decrypt text="Skills" />
-          </h2>
-          <dl className="rs-skills">
-            {c.skills.map((group) => (
-              <div key={group.label} style={tint(SKILL_COLOURS[group.label])}>
-                <dt>{group.label}</dt>
-                <dd>
-                  {group.items.map((skill) => (
-                    <span key={skill} className="rs-skill">
-                      {skill}
-                    </span>
-                  ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          </Fold>
         </section>
 
         <section aria-labelledby="rs-contact">
-          <h2 id="rs-contact">
-            <Decrypt text="Contact" />
-          </h2>
+          <Fold {...fold("rs-contact")} label="Contact">
           <p className="rs-links">
             {contacts.map((item) => (
               <a
@@ -294,6 +323,7 @@ export default function ResumePage() {
               </a>
             ))}
           </p>
+          </Fold>
         </section>
       </main>
 
