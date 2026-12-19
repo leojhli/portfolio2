@@ -222,9 +222,38 @@ export default function QuickviewScroll() {
                 </a>
               </li>
             ))}
+            <FilmEntry />
           </ol>
         </nav>
       )}
     </>
+  )
+}
+
+/** Last in the index: the way into the film. Pointing at it or tabbing to it
+ *  opens a small frame that plays the film's opening; it stops when you leave.
+ *  With reduced motion the frame holds a still instead. */
+function FilmEntry() {
+  const video = useRef<HTMLVideoElement>(null)
+  const play = () => {
+    const v = video.current
+    if (!v || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return
+    v.play?.()?.catch?.(() => {})
+  }
+  const stop = () => video.current?.pause?.()
+  return (
+    <li className="rs-index-film" onPointerEnter={play} onPointerLeave={stop} onFocus={play} onBlur={stop}>
+      <a href="/film" aria-label="Something Cool: watch the film version">
+        <span className="rs-index-play" aria-hidden="true">
+          <svg width="7" height="9" viewBox="0 0 7 9">
+            <path d="M0 0 7 4.5 0 9Z" fill="currentColor" />
+          </svg>
+        </span>
+        <span className="rs-index-label">Something Cool</span>
+      </a>
+      <span className="rs-index-peek" aria-hidden="true">
+        <video ref={video} src="/film/film-peek.mp4" poster="/film/film-peek.webp" muted loop playsInline preload="none" />
+      </span>
+    </li>
   )
 }
