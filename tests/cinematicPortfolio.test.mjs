@@ -539,7 +539,7 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     assert.equal(page.querySelector('.rs-top a[href="/film"]'), null)
     assert.equal(page.querySelector(".rs-film"), null, "the old reel button is gone")
     const film = page.querySelector('.rs-index .rs-index-film a[href="/film"]')
-    assert.equal(film.textContent.trim(), "Something Cool")
+    assert.equal(film.textContent.trim(), "Make it cool")
     assert.equal(page.querySelector(".rs-index-film video").getAttribute("src"), "/film/film-peek.mp4")
     assert.equal(page.querySelectorAll(".rs-top .cmdk-hint kbd.cmdk-cap").length, 2, "the shortcut shows as two keycaps")
     const themeButton = page.querySelector(".rs-top button.rs-theme")
