@@ -1,8 +1,37 @@
-import { setQuickTheme, useQuickDark } from "../state/quickTheme"
+import type { MouseEvent } from "react"
+import { flushSync } from "react-dom"
+import { setQuickTheme, useQuickDark, type QuickTheme } from "../state/quickTheme"
+
+type ViewTransitionStart = (update: () => void) => { finished: Promise<void>; ready?: Promise<void> }
+
+// Where the browser can, the new theme spreads in a circle from the switch.
+// Elsewhere, and with reduced motion, the colours simply change.
+function switchTheme(theme: QuickTheme, event: MouseEvent<HTMLButtonElement>) {
+  const start = (document as Document & { startViewTransition?: ViewTransitionStart }).startViewTransition
+  const still = !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  const root = document.documentElement
+  if (typeof start !== "function" || still || root.dataset.modeTransition !== undefined) return setQuickTheme(theme)
+  const box = event.currentTarget.getBoundingClientRect()
+  root.style.setProperty("--vt-x", `${box.left + box.width / 2}px`)
+  root.style.setProperty("--vt-y", `${box.top + box.height / 2}px`)
+  root.dataset.themeTransition = ""
+  try {
+    const transition = start.call(document, () => flushSync(() => setQuickTheme(theme)))
+    transition.ready?.catch(() => {})
+    const end = () => delete root.dataset.themeTransition
+    transition.finished.then(end, end)
+    // A background tab can hold a transition; never leave the flag behind.
+    setTimeout(end, 1200)
+  } catch {
+    delete root.dataset.themeTransition
+    setQuickTheme(theme)
+  }
+}
 
 /**
  * Quickview's light/dark switch: a sun whose rays fold away as a shadow
  * slides across it into a crescent moon. The choice is remembered.
+ * The new colours spread from the switch in a widening circle.
  */
 export default function ThemeToggle() {
   const dark = useQuickDark()
@@ -10,7 +39,7 @@ export default function ThemeToggle() {
     <button
       type="button"
       className="rs-theme"
-      onClick={() => setQuickTheme(dark ? "light" : "dark")}
+      onClick={(event) => switchTheme(dark ? "light" : "dark", event)}
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       title={dark ? "Light mode" : "Dark mode"}
       data-dark={dark}

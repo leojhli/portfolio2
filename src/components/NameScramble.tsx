@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from "react"
+import { useIntroDone } from "../state/intro"
 import { scrambleDuration, scrambleFrame, type ScrambleCell, type ScramblePace } from "../effects/scramble"
 
 const NAMES = { latin: "Leo Li", chinese: "李嘉和" } as const
@@ -25,9 +26,15 @@ export default function NameScramble() {
   // null shows the real text; an array is a frame of the animation.
   const [frame, setFrame] = useState<ScrambleCell[] | null>(null)
   const first = useRef(true)
+  // The first arrival waits for the opening loader to clear.
+  const ready = useIntroDone(260)
 
   useLayoutEffect(() => {
     const target = NAMES[script]
+    if (!ready) {
+      if (!calm()) setFrame(scrambleFrame(target, 0, ARRIVE))
+      return
+    }
     const pace = first.current ? ARRIVE : SHUFFLE[script]
     first.current = false
     if (calm()) {
@@ -50,7 +57,7 @@ export default function NameScramble() {
     }
     raf = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(raf)
-  }, [script])
+  }, [script, ready])
 
   // Only a pointer that can hover switches the name; taps leave it alone.
   const hovers = (event: PointerEvent) => event.pointerType === "mouse" || event.pointerType === "pen"
