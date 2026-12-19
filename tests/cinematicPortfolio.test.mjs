@@ -478,6 +478,16 @@ test("experience is one line per role with a logo, and Quickview lists everythin
     assert.ok(experience.hasAttribute("inert"), "closing Experience hides Non-Technical too")
     await act(async () => toggle("rs-experience").click())
     assert.ok(!experience.hasAttribute("inert"))
+    // Each experience and project folds on its own from its heading row.
+    const betagoBody = page.querySelector("#rs-project-betago-body")
+    const betagoToggle = page.querySelector('[aria-controls="rs-project-betago-body"]')
+    assert.equal(betagoToggle.getAttribute("aria-expanded"), "true")
+    await act(async () => betagoToggle.click())
+    assert.ok(betagoBody.hasAttribute("inert"))
+    assert.ok(!page.querySelector("#rs-project-video-to-ascii-body")?.hasAttribute("inert"), "other projects stay open")
+    await act(async () => betagoBody.closest("li").querySelector(".rs-entry-head").click())
+    assert.ok(!betagoBody.hasAttribute("inert"), "clicking the heading row reopens it")
+    assert.equal(page.querySelectorAll('#rs-experience-body .rs-entries > li > .rs-entry-fold').length, 3)
     // Key numbers are highlighted with their meaning, not just the digits.
     const marks = [...page.querySelectorAll("mark.rs-hl")].map((m) => m.textContent)
     for (const expected of ["372 gesture recordings", "22 JSON files", "7 shared Slurm compute and login nodes", "95%", "(2.70×)", "500 columns", "30 FPS"])

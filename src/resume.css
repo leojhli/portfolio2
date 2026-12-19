@@ -193,15 +193,26 @@ a.rs-org:hover { box-shadow: inset 0 -1.5px 0 var(--accent), inset 0 0 0 1px col
 /* The gap under a heading closes with its section. */
 .rs-main :is(h2, .rs-subhead) { transition: margin-bottom .55s cubic-bezier(.16, 1, .3, 1); }
 .rs-main :is(h2, .rs-subhead)[data-open="false"] { margin-bottom: 0; }
-/* Room so focus rings aren't clipped at the fold's edges. */
+/* Room so focus rings aren't clipped while a fold moves; once it has
+   settled open nothing is clipped, so accent bars and side clips show. */
 .rs-fold-body > * { padding: 4px; margin: -4px; }
+.rs-fold-body[data-settled] > * { overflow: visible; }
+@media print { .rs-fold-body > * { overflow: visible; } }
 .rs-sub { margin-top: 24px; }
 .rs-main .rs-subhead { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font: 500 11px/1.2 var(--font-label); letter-spacing: .14em; text-transform: uppercase; color: var(--rs-fg); }
 .rs-main .rs-subhead::before { content: ""; width: 6px; height: 6px; border-radius: 1px; background: var(--h2); }
 #rs-other-work-body .rs-org { margin: 2px 0; }
+/* Each experience and project folds from its heading row. */
+.rs-entry-fold { cursor: pointer; transition: margin-bottom .55s cubic-bezier(.16, 1, .3, 1); }
+.rs-entries > li[data-open="false"] .rs-entry-fold { margin-bottom: 0; }
+.rs-entry-toggle { margin-left: 8px; vertical-align: middle; }
+.rs-entry-fold:hover .rs-fold-chevron { color: var(--rs-fg); }
+/* A project's side clip goes with its bullets. */
+.rs-entries > li[data-open="false"] .rs-demo { visibility: hidden; opacity: 0; }
+.rs-demo { transition: opacity .4s ease, visibility .4s; }
 .rs-dash > li.rs-dated { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
 @media (max-width: 560px) { .rs-dash > li.rs-dated { flex-direction: column; gap: 2px; } }
-@media (prefers-reduced-motion: reduce) { .rs-fold-body, .rs-fold-chevron, .rs-main :is(h2, .rs-subhead) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .rs-fold-body, .rs-fold-chevron, .rs-main :is(h2, .rs-subhead), .rs-entry-fold, .rs-demo { transition: none; } }
 /* On paper every section prints open. */
 @media print {
   .rs-fold-body { grid-template-rows: 1fr; opacity: 1; }
@@ -321,18 +332,19 @@ a.rs-hl-link:hover { color: var(--accent); }
 @supports (animation-timeline: view()) {
   .rs-page[data-fx="move"] .rs-entries > li {
     animation: rs-depth linear both;
+    transform-origin: left center;
     animation-timeline: view();
     animation-range: cover 0% cover 100%;
   }
   .rs-page[data-fx="move"] .rs-main section > h2 {
     animation: rs-track linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 40%;
+    animation-range: entry 0% entry 100%;
   }
   .rs-page[data-fx="move"] .rs-dash > li {
     animation: rs-slide linear both;
     animation-timeline: view();
-    animation-range: entry 0% cover 35%;
+    animation-range: entry 0% entry 100%;
   }
 }
 @keyframes rs-depth {
@@ -471,23 +483,23 @@ a.rs-hl-link:hover { color: var(--accent); }
    so the reading column doesn't move; narrower, it's folded behind a
    "Watch demo" button under the bullets. */
 .rs-demo { margin: 0; }
-.rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) { display: inline-block; }
+.rs-fold-inner > .rs-try + .rs-demo:not([data-open="true"]) { display: inline-block; }
 /* The two buttons sit side by side; on a narrow phone the second wraps to its
    own line, so it keeps the usual 18px indent and the first gives back the gap. */
-.rs-entries > li > .rs-try:has(+ .rs-demo) { margin-right: -10px; }
+.rs-fold-inner > .rs-try:has(+ .rs-demo) { margin-right: -10px; }
 /* Easier to hit with a thumb. */
 @media (pointer: coarse) { .rs-try, .rs-demo-toggle { padding: 8px 13px; } }
-.rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) .rs-demo-body { display: none; }
+.rs-fold-inner > .rs-try + .rs-demo:not([data-open="true"]) .rs-demo-body { display: none; }
 .rs-demo-body { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .55s cubic-bezier(.16, 1, .3, 1), opacity .4s ease; }
 .rs-demo-body > * { min-height: 0; overflow: hidden; }
 .rs-demo[data-open="true"] .rs-demo-body { grid-template-rows: 1fr; opacity: 1; }
 .rs-demo-body > div { padding: 10px 0 0 18px; }
 .rs-demo video { display: block; width: 100%; max-width: 420px; height: auto; aspect-ratio: 16 / 10; border-radius: 8px; border: 1px solid var(--rs-line); background: var(--rs-bg); }
 @media (min-width: 1240px) {
-  .rs-demo, .rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) { position: absolute; top: 14px; left: calc(100% + 48px); display: block; width: 260px; }
+  .rs-demo, .rs-fold-inner > .rs-try + .rs-demo:not([data-open="true"]) { position: absolute; top: 14px; left: calc(100% + 48px); display: block; width: 260px; }
   .rs-entries > li:first-child .rs-demo { top: 0; }
   .rs-demo-toggle { display: none; }
-  .rs-demo-body, .rs-entries > li > .rs-try + .rs-demo:not([data-open="true"]) .rs-demo-body { display: block; opacity: 1; }
+  .rs-demo-body, .rs-fold-inner > .rs-try + .rs-demo:not([data-open="true"]) .rs-demo-body { display: block; opacity: 1; }
   .rs-demo-body > div { padding: 0; }
   .rs-demo video { max-width: none; }
 }
@@ -498,8 +510,8 @@ a.rs-hl-link:hover { color: var(--accent); }
 /* Hackathon tag next to a project title. */
 .rs-event { display: inline-block; margin-left: 10px; padding: 1px 7px; border: 1px solid color-mix(in srgb, var(--rs-muted) 45%, transparent); border-radius: 999px; color: var(--rs-muted); font: 500 10.5px/1.5 var(--font-label); letter-spacing: .02em; vertical-align: 2px; white-space: nowrap; }
 @media (min-width: 561px) {
-  /* Keep the title and its tag on one line; let a long tech list wrap instead. */
-  .rs-entries .rs-entry-head h3:has(.rs-event) { flex: none; }
+  /* Keep the title, its tag and its fold chevron on one line; let a long tech list wrap instead. */
+  .rs-entries .rs-entry-head:has(.rs-tech) h3 { flex: none; }
   .rs-entries .rs-entry-head .rs-tech { flex: 0 1 auto; min-width: 0; text-align: right; }
 }
 

@@ -13,8 +13,8 @@ const REVEALS: [selector: string, style?: "soft" | "pop"][] = [
   // a fold opens is shown by ResumePage, since clipped items can't intersect.
   [".rs-fold-inner > .rs-dash > li"],
   [".rs-entries > li"],
-  [".rs-entries > li > p"],
-  [".rs-entries > li > .rs-try"],
+  [".rs-entries > li .rs-fold-inner > p"],
+  [".rs-entries > li .rs-fold-inner > .rs-try"],
   [".rs-fold-inner > .rs-entry-head"],
   [".rs-fold-inner > p:not(.rs-links)"],
   [".rs-links > a", "pop"],
